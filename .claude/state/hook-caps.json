@@ -1,0 +1,17 @@
+{
+  "version": null,
+  "probed_at": "2026-08-28T05:47:42.273Z",
+  "binary_path": "claude",
+  "binary_resolved_path": "C:\\nvm4w\\nodejs\\claude",
+  "binary_mtime_ms": 1787189597358.315,
+  "stderr_capture": "",
+  "exit": null,
+  "error_class": "ENOENT",
+  "supported_features": {
+    "systemMessage": true,
+    "permissionDecisionAsk": false,
+    "terminalSequence": false,
+    "postToolUseFailure": false,
+    "sessionEnd": false
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "session_id": "2486a2b4-270b-432e-873b-3425c90617f1",
+  "session_epoch": "2026-08-28T05:47:40.434Z",
+  "epoch_source": "ledger",
+  "work_unit": "genesis",
+  "seq": 1,
+  "kind": "genesis",
+  "prev_session_id": null,
+  "checkpoint_of": {
+    "through_seq": 0,
+    "record_count": 0,
+    "ledger_seeded": 0,
+    "ledger_corrupt": 0,
+    "state": {
+      "frontmatter": {
+        "state_version": 1,
+        "task_fingerprint": "unknown",
+        "created_at": null,
+        "updated_at": null,
+        "last_event": "precompact",
+        "last_event_at": null,
+        "unsafe_checkpoint": false,
+        "confirm_required": false,
+        "next_chunk": null,
+        "session_end_imminent": false,
+        "chain_aborted": false,
+        "chain_progress": null,
+        "last_pr_url": null,
+        "dep_check_at": null,
+        "dep_check_missing": null,
+        "dep_check_eclipsed": null,
+        "escalate_pending": false,
+        "escalate_pending_decision_id": null,
+        "dispatch_id": null,
+        "dispatch_id_completed": null,
+        "dispatch_attempt_count": 0,
+        "controller_session_id": null,
+        "active_dispatch_count": 0,
+        "abort_owner": null,
+        "cost_abort_at": null
+      },
+      "body": {
+        "goal": "",
+        "plan": [],
+        "done": [],
+        "inProgress": "",
+        "nextStep": "",
+        "lastDecision": "",
+        "openQuestions": []
+      }
+    }
+  },
+  "record_id": "c1c4300f-ec86-400c-a5b5-e948b535a633",
+  "ts": "2026-08-28T05:47:41.871Z",
+  "superseded_by": null,
+  "patch": null,
+  "content_hash": "sha256:fb4f076370fb5dad9394ca74a95bf6905b74b80f0e1c46cc6744eb0d529ea8c7"
+}
