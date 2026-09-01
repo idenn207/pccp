@@ -1,0 +1,13 @@
+{
+  "name": "pccp",
+  "owner": {
+    "name": "skypark207"
+  },
+  "plugins": [
+    {
+      "name": "pccp",
+      "source": "./plugins/pccp",
+      "description": "Planning Claude Code Plugin — a planning-only harness. Get rejected at the cheapest proxy stage first, and grow lint rules out of the user's own review feedback. Generate, then choose, then preserve."
+    }
+  ]
+}
