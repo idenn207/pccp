@@ -209,6 +209,7 @@ norm(e) = `${e.kind.length}:${e.kind}|${e.source.length}:${e.source}|${e.text.le
 | `.pccp/fc-coupon-b/` | CREATE | 11 | 조건 B 작업 폴더 |
 | `.pccp/fc-coupon-b/round1-grounds.json` | CREATE | 11 | 1라운드 `grounds` 스냅샷 — 이관 대조의 기준 |
 | `.pccp/fc-coupon-b/blocked-attempt/work.json` | CREATE | 11 | 막힌 승격 시도의 사본 — 실제 과제 차단의 재현 가능한 증거 |
+| `.pccp/fc-coupon-b/approval-refusal.txt` | CREATE | 11 | 승인 없이 올리려 할 때 `next.md` 가 거부한 출력 그대로 — 사람 관측의 산출물 |
 | `.pccp/fc-coupon-{a,b}/score.md` | CREATE | 12 | 채점 기록 |
 
 **표의 `Task` 열이 R1 의 고아 산출물 지적(test/HIGH, invariant/CRITICAL)에 대한 답이다** — 만드는
@@ -444,6 +445,10 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   **같은 폴더에서 2회째 돌리면 `_previous.grounds` 가 1회째의 `grounds` 와 같다** — 이관이 실제로 도는지의 확인
 
 ### Task 7: 템플릿 3종 작성 (영어)
+- **Action (자기 규정 문장은 고정 문자열이다)**: 세 파일 모두 머리에 **정확히**
+  `> This is a document format, not a check.` 한 줄을 적는다. 뜻이 같은 다른 표현은 쓰지 않는다 —
+  Validation 15 가 이 문자열을 찾고, 표현이 자유로우면 기계가 볼 수 있는 것이 없어진다. 세 파일 모두
+  **표를 하나 이상** 갖고, `score-card.md` 는 머리행 + 채점 3항목으로 최소 4행이다
 - **Action**: `ground-ledger.md`(라벨·`evidence_ref`·승격 이력 표), `measurement-contract.md`(이벤트명·
   식별 단위·timezone·기간·필터·중복 처리 6칸), `score-card.md`(서비스 정합·근거 실재성·두괄식 준수
   3항목 + 점수 근거 문장 칸). 각 파일 머리에 **"이것은 문서 형식이지 검사 장치가 아니다"** 를 적는다
@@ -561,6 +566,10 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
     복사한다(키 순서까지). Validation 11 이 `_previous.grounds` 와 이것을 대조한다. 존재·비어있지
     않음만 보던 이전 판은 엉뚱한 값이 들어가도 통과했다(R12 test/CRITICAL). **1라운드가 사실 0건이면
     `[]` 를 그대로 남긴다** — 0건도 정상 이관이다(PRD §Scope 7)
+  - `.pccp/fc-coupon-b/approval-refusal.txt` — 승인 없이 단계를 올리려 했을 때 `next.md` 가 거부한
+    **출력 그대로**. 이전 판은 "1회 관측하고 그 출력을 기록한다" 를 산문으로만 적어, 관측을 아예
+    안 해도 아무것도 실패하지 않았다. Validation 16 이 파일의 존재와 비어 있지 않음을 판정한다 —
+    **관측이 성실했는지는 여전히 판정하지 않는다**(§위협 모델의 표와 같은 층위다)
   - `.pccp/fc-coupon-b/blocked-attempt/work.json` — 일부러 만든 무근거 승격이 **막힌 그 시점의**
     `work.json` 사본. Validation 12 가 이 사본을 다시 돌려 exit 1 을 확인한다. 이전 판은 이 확인이
     Task 11 의 Validate 산문에만 있었고 본 블록에는 없었다(R12 test/HIGH)
@@ -568,7 +577,9 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
 ### Task 12: dogfood 채점 1회 + 결과 정리
 - **Action**: 확정된 3항목으로 A·B 산출물을 사람이 채점한다. 점수마다 **근거 문장**을 남긴다. 대조군
   (두괄식 준수)에서 A·B 차이가 크면 채점자 편향을 의심하고 그렇게 적는다. §Scope 1b 의 **"첫 대리물이
-  무엇이었어야 했나" 1줄**을 사후 기록한다
+  무엇이었어야 했나" 1줄**을 사후 기록한다 — **`.pccp/fc-coupon-b/score.md` 안에
+  `## 첫 대리물이 무엇이었어야 했나` 절을 만들고 그 아래 한 줄**로 적는다. 자리를 정하지 않으면
+  Validation 16 이 찾을 곳이 없고, 이전 판이 정확히 그 상태였다
 - **Action (A 무효 반영)**: `.pccp/fc-coupon-a/work.json` 의 `condition_a_status` 를 **읽는다.**
   `invalidated-leak` 이면 A 점수를 대조 근거로 쓰지 않고 `무효(누출)` 로 표기한다. PRD Q7 의 반대편
   재료로는 그대로 남긴다
@@ -724,7 +735,10 @@ node -e "const fs=require('fs');
 #    뒤집혀 있는 것은 위조 없이도 성립하는 증거다. 없는 것은 막고, 있는 것은 어긋날 때만 막는다.
 PRE=docs/2026-09-01-fc-coupon-ab-leakage-control.md
 test -f "$PRE" || { echo "사전등록 문서가 없다: $PRE — 조건 A 를 채점할 기대값이 존재하지 않는다"; exit 1; }
-PRE_AT=$(git log --format=%cI -1 -- "$PRE")
+# **최초 추가 커밋**을 쓴다. `-1` 만 쓰면 최신 커밋이 잡혀서, 사전등록을 조건 A 보다 먼저 커밋한
+# 뒤 오타 하나만 고쳐도 "사전등록이 늦다" 로 잘못 실패한다 — 옳은 구현을 틀린 이유로 떨어뜨린다.
+# A_AT 과 같은 필터를 쓰므로 두 시각의 의미도 같아진다(둘 다 "그 파일이 처음 들어온 시점").
+PRE_AT=$(git log --format=%cI -1 --diff-filter=A -- "$PRE")
 test -n "$PRE_AT" || { echo "사전등록 문서가 커밋되지 않았다 — 실행 전 고정을 확인할 수 없다"; exit 1; }
 A_AT=$(git log --format=%cI -1 --diff-filter=A -- .pccp/fc-coupon-a/work.json)
 # 대조의 한쪽이 없으면 **건너뛰지 않고 막는다.** 이전 판은 `[ -n "$A_AT" ]` 로 감싸서, 조건 A 산출을
@@ -944,7 +958,62 @@ node -e 'const fs=require("fs");
     if(!fs.existsSync(f)){ console.log(f+" 가 없다"); process.exit(1) }
     if(!fs.readFileSync(f,"utf8").includes(NEED)){ console.log(f+" 에 작업 이름 검증 규칙("+NEED+")이 없다 — .pccp/ 밖 쓰기를 막는 문장이 본문에 있어야 한다"); process.exit(1) }
   }
-  console.log("작업 이름 검증: 규칙이 표본 "+(bad.length+good.length)+"건을 정확히 가르고, 3개 명령 본문에 규칙이 적혀 있다")'
+  // ground.md 가 규정한 나머지 두 규약도 같은 층위에서 본다. 둘 다 Task 6 이 "명령이 지키는 규약"
+  // 이라고 적어 놓고 어느 줄도 확인하지 않았다 — 빠뜨려도 아무것도 실패하지 않았다.
+  // ground.md 는 영어이므로(UI7) 영어 표지를 요구한다. **표현을 고정하는 대가로 판정을 얻는다** —
+  // 다른 말로 써도 뜻이 같을 수 있지만, 그러면 기계가 볼 수 있는 것이 없다.
+  const g=fs.readFileSync("plugins/pccp/commands/ground.md","utf8");
+  const needG=[["inert","외부 문서를 불활성 증거로 다루라는 규약(prompt injection 방어)"],
+               ["measurement-contract.md","GA4 근거는 6칸 contract 없이 등록하지 않는다는 선행 조건"]];
+  const missG=needG.filter(([s])=>!g.toLowerCase().includes(s.toLowerCase())).map(([s,why])=>s+" ("+why+")");
+  if(missG.length){ console.log("ground.md 에 규약 표지가 없다: "+missG.join(" / ")); process.exit(1) }
+  console.log("작업 이름 검증: 규칙이 표본 "+(bad.length+good.length)+"건을 정확히 가르고, 3개 명령 본문에 규칙이 적혀 있다. ground.md 의 규약 표지 2건도 존재")'
+
+# 15) **Task 7 의 템플릿 3종이 형식을 갖췄는가.** 이전 판은 세 파일의 **존재**와
+#     measurement-contract 의 6칸만 봤다 — 나머지 둘은 빈 파일이어도 통과했다. 각 파일이
+#     (a) "검사 장치가 아니다" 라는 자기 규정 한 줄을 갖고 (b) 표 하나를 갖는지 본다.
+#     **구조까지가 한계다** — 칸 안의 내용이 쓸 만한지는 사람이 본다.
+node -e 'const fs=require("fs");
+  const MARK="This is a document format, not a check.";
+  const need=[["plugins/pccp/templates/ground-ledger.md",["evidence_ref"]],
+              ["plugins/pccp/templates/measurement-contract.md",[]],
+              ["plugins/pccp/templates/score-card.md",[]]];
+  const fail=[];
+  for(const [f,extra] of need){
+    if(!fs.existsSync(f)){ fail.push(f+": 없다 (Task 7)"); continue }
+    const s=fs.readFileSync(f,"utf8");
+    if(!s.includes(MARK)) fail.push(f+": 자기 규정 한 줄이 없다 — 정확히 \""+MARK+"\" 를 적는다");
+    if(!/^\s*\|[\s|:-]+\|\s*$/m.test(s)) fail.push(f+": 표가 없다 (markdown 구분행 |---| 이 없다)");
+    extra.forEach(k=>{ if(!s.includes(k)) fail.push(f+": \""+k+"\" 열이 없다") });
+  }
+  const sc="plugins/pccp/templates/score-card.md";
+  if(fs.existsSync(sc)){
+    const rows=fs.readFileSync(sc,"utf8").split(/\r?\n/)
+      .filter(l=>/^\s*\|/.test(l) && !/^\s*\|[\s|:-]+\|\s*$/.test(l));
+    if(rows.length<4) fail.push(sc+": 표 행이 "+rows.length+"개 — 머리행 + 채점 3항목이면 최소 4행이다");
+  }
+  if(fail.length){ console.log("템플릿 형식 미달:\n  "+fail.join("\n  ")); process.exit(1) }
+  console.log("템플릿 3종 형식 확인: 자기 규정 문장 + 표 구조. (내용의 쓸모는 사람이 본다)")'
+
+# 16) **실행 기록 2건이 남았는가.** 둘 다 Acceptance 가 요구하는데 어느 줄도 판정하지 않았다 —
+#     빠뜨려도 전부 통과했다. 사람이 한 일의 **결과물이 있는지**까지가 판정 범위이고,
+#     그 관측이 성실했는지는 판정하지 않는다(§위협 모델의 표와 같은 층위다).
+node -e 'const fs=require("fs");
+  const fail=[];
+  const ref=".pccp/fc-coupon-b/approval-refusal.txt";
+  if(!fs.existsSync(ref)) fail.push(ref+" 없음 — 승인 없이 단계를 올리려 했을 때 next.md 가 거부한 출력을 그대로 저장한다 (Task 11)");
+  else if(fs.readFileSync(ref,"utf8").trim().length<20) fail.push(ref+" 가 사실상 비었다 — 거부 출력을 그대로 붙여 넣는다");
+  const sc=".pccp/fc-coupon-b/score.md";
+  const MARK="## 첫 대리물이 무엇이었어야 했나";
+  if(!fs.existsSync(sc)) fail.push(sc+" 없음 (Task 12)");
+  else {
+    const s=fs.readFileSync(sc,"utf8");
+    const i=s.indexOf(MARK);
+    if(i<0) fail.push(sc+" 에 \""+MARK+"\" 절이 없다 — PRD §Scope 1b 가 요구하는 사후 1줄이다");
+    else if(s.slice(i+MARK.length).trim().split(/\r?\n/)[0].trim().length<10) fail.push(sc+" 의 그 절이 비었다 — 한 줄을 실제로 적는다");
+  }
+  if(fail.length){ console.log("실행 기록 누락:\n  "+fail.join("\n  ")); process.exit(1) }
+  console.log("실행 기록 확인: 승인 거부 관측 출력 + §Scope 1b 사후 1줄")'
 
 # 14) **실제 과제가 승인 없이 단계를 올리지 않았는가.** `next.md` 가 **일반적으로** 거부하는지는
 #     판정할 수 없다(§위협 모델의 표 2행 — 명령은 산문이다). 그러나 **이번 실행이 승인을 건너뛰었는지**
@@ -1321,11 +1390,11 @@ R2 는 4건 전부 흡수했다. 반려 0건 — architect 는 인용 좌표를 
 
 ## Acceptance
 
-**체크 표시가 인수가 아니다. `Validation` 블록 20개(0~14 + 5b·7b·9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
+**체크 표시가 인수가 아니다. `Validation` 블록 23개(0~16 + 2b·5b·7b·9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
 돌아서 어느 하나가 실패하면 거기서 멈춘다 — 7번(판본 대조)도, 9b(무결성 배선)도 예외가 아니다.
 R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 지적했고, 문서 안의 체크로는 그것을
 막을 수 없다 — 막는 방법은 **판정을 사람의 표시에서 명령의 출력으로 옮기는 것**뿐이다. 아래 목록은
-무엇을 봐야 하는지의 안내이고, 완료 여부는 그 20개가 전부 통과하는 것으로 정한다.
+무엇을 봐야 하는지의 안내이고, 완료 여부는 그 23개가 전부 통과하는 것으로 정한다.
 **9·10 을 아래에서 따로 언급하는 것은 "체크박스로는 흉내조차 낼 수 없는 항목" 이라는 뜻이지
 나머지가 인수가 아니라는 뜻이 아니다**(R10 invariant/CRITICAL — 이전 문장이 그렇게 읽혔다). 특히 **Validation 10 은 Task 10~12 를 실행하지
 않으면 통과할 수 없다** — `.pccp/fc-coupon-{a,b}/` 는 실제 과제를 돌려야만 생긴다.
@@ -1347,14 +1416,16 @@ R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 �
 - [ ] 조건 A 의 `condition_a_status` 가 기록되고, Task 12 의 채점이 그 값을 인용한다
 - [ ] 최상위에 잘못 놓인 `blocking_axis` 를 무결성 케이스가 잡는다
 - [ ] 핵심 주장이 **파일 경로가 아니라 passage 또는 측정 질의**에 결속돼 있다 — **상위 라벨(`문서화된 규칙`·`실측 관측`) 전건**이 그렇다 (Validation 5b). 하위 라벨은 결속을 요구하지 않는다
-- [ ] 승인 없이 단계를 올리려 할 때 `next.md` 가 **거부하는 것을 1회 관측**하고 출력을 기록했다 — **사람 관측이지 명령의 판정이 아니다**(§위협 모델의 표)
+- [ ] 승인 없이 단계를 올리려 할 때 `next.md` 가 **거부하는 것을 1회 관측**하고 출력을 `.pccp/fc-coupon-b/approval-refusal.txt` 에 기록했다 — **파일의 존재는 Validation 16 이 판정하고, 관측이 성실했는지는 판정하지 않는다**(§위협 모델의 표)
+- [ ] Task 7 의 템플릿 3종이 자기 규정 문장과 표 구조를 갖췄다 (Validation 15) — **구조까지이고 내용의 쓸모는 사람이 본다**
+- [ ] `ground.md` 에 불활성 증거 규약과 GA4 contract 선행 조건이 **적혀 있다** (Validation 13) — 적혀 있음이지 지켜짐이 아니다
 - [ ] **이번 실행이 승인을 건너뛰지 않았다** — `.pccp/fc-coupon-b/work.json` 의 `approvals` 에 `0-근거` 항목이 있다 (Validation 14). 일반 보장이 아니라 이번 실행에 대한 반증이다
 - [ ] 작업 이름의 경로 탈출 규칙이 세 명령 본문에 **적혀 있다** (Validation 13) — **적혀 있음이지 지켜짐이 아니다**(§위협 모델의 표)
 - [ ] **`sections[].grounds_ref` 가 전부 배열이고 끊어진 참조가 없다** (Validation 10 — 대응이 없으면 빈 배열)
 - [ ] **PRD 의 Plan 경로 문자열이 Task 1·13 에서 동일하다** — Validation 7 이 "없다" 와 "다르다" 를 구분해 말한다
 - [ ] 조건 A·B 산출물이 각각 존재하고, 인용률 **기준선 수치**가 PRD Success Metrics 에 기입됐다
 - [ ] dogfood 채점 3항목 × 근거 문장이 A·B 양쪽에 기록됐다
-- [ ] §Scope 1b 의 "첫 대리물이 무엇이었어야 했나" 1줄이 기록됐다
+- [ ] §Scope 1b 의 "첫 대리물이 무엇이었어야 했나" 1줄이 `.pccp/fc-coupon-b/score.md` 의 같은 이름 절에 기록됐다 (Validation 16)
 - [ ] 근거 원장의 정본이 `work.json.grounds` 이고 `ground.md` 는 파생본임이 `ground.md` 명령에 적혀 있다
 - [ ] 라운드 전환 시 `_previous.grounds` 가 옮겨진다 (없으면 승격 검사가 영영 안 돈다) — **Validation 11 이 1라운드 스냅샷과 내용 대조로 판정**한다. **사실 0건(`[]`)도 정상 이관으로 통과한다**
 - [ ] **Validation 9 가 무결성 가드의 실제 발화를 확인한다** (정상 fixture 통과 ≠ 가드 작동)
