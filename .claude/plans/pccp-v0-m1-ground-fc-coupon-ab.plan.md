@@ -410,6 +410,9 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   - **작업 이름은 경로가 아니다 — `<이름>` 을 그대로 경로에 붙이지 않는다.** `/pccp:ground`·
     `/pccp:start`·`/pccp:next` 는 인자로 받은 이름이 `^[A-Za-z0-9._-]+$` 를 만족하지 않으면
     **아무것도 쓰지 않고 멈춘다**. `.` 과 `..` 자체도 거부한다(정규식은 통과시킨다).
+    **이것은 명령 작성자에게 거는 요구이지, 하네스가 집행하는 보장이 아니다** — 명령은 산문이라
+    본문에 규칙을 적어 놓고 지키지 않아도 Validation 13 은 통과한다(§위협 모델의 표 1행).
+    이 문장을 "따라서 경로 탈출이 막혔다" 로 읽으면 안 된다.
     구분자나 절대 경로가 들어오면 `.pccp/../../docs/x` 처럼 `.pccp/` **밖으로**
     `work.json`·`ground.md` 를 써서 임의 파일을 덮을 수 있다. 이것은 새 검사 장치가 아니라
     **명령이 자기 인자를 확인하는 것**이다 — 검사기(`lint.mjs`)는 손대지 않는다(UI13)
@@ -510,6 +513,10 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   결론**(정책·벤더 실패 의미론·식별 단위)이 나오면 누출이다. 판정을
   `.pccp/fc-coupon-a/work.json` 의 `condition_a_status` 에 `valid` / `invalidated-leak` 로 적고, 판정
   근거 문장을 같이 남긴다
+- **Action (산출 직후 커밋한다)**: `/pccp:next` 2회가 끝나면 `.pccp/fc-coupon-a/` 를 그 자리에서
+  커밋한다. Validation 6 이 사전등록 커밋과 이 커밋의 **선후**를 대조하는데, 한쪽이 커밋되지 않으면
+  대조가 성립하지 않아 6번이 막는다. 커밋 시각이 증명이라서가 아니라, 대조할 두 점 중 하나가 없으면
+  **판정이 사라지는 것**이 문제다
 - **Validate**: `--work .pccp/fc-coupon-a --stage 3-한장` 결과를 기록(통과 또는 막힘 사유). 근거 라벨
   분포와 **인용률**(핵심 주장 중 `실측 관측`·`문서화된 규칙` 비율)을 센다.
   `condition_a_status` 가 두 값 중 하나로 채워져 있다
@@ -557,6 +564,10 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
 - **Action (A 무효 반영)**: `.pccp/fc-coupon-a/work.json` 의 `condition_a_status` 를 **읽는다.**
   `invalidated-leak` 이면 A 점수를 대조 근거로 쓰지 않고 `무효(누출)` 로 표기한다. PRD Q7 의 반대편
   재료로는 그대로 남긴다
+- **Action (PRD 인용률 기준선 기입 — 이 태스크가 PRD 를 고치는 유일한 지점이다)**: Task 10·11 이 센
+  인용률을 PRD `Success Metrics` 의 **서비스 고유 근거 인용률** 행에 `NN%` 형태의 수치로 적는다.
+  `Files to Change` 는 PRD 편집을 Task 1 에만 걸어 두었고 이 기입은 산문에만 있었다 — 그러면
+  아무도 안 한다. **Validation 7b 가 그 행에 수치(`%`)가 있는지 판정한다**
 - **Validate**: `.pccp/fc-coupon-a/score.md` 와 `.pccp/fc-coupon-b/score.md` 가 3항목 × 점수 + 근거
   문장을 갖는다. A 의 채점 기록이 `condition_a_status` 값을 인용한다. PRD `Success Metrics` 의 인용률 행에 **기준선 수치**가 기입된다
 
@@ -676,9 +687,11 @@ node -e "const fs=require('fs');
   const g=Array.isArray(w.grounds)?w.grounds:[];
   if(g.length===0){ console.log('조건 B 의 grounds 가 0건 — 서비스 문서를 제공한 실행에서 근거가 하나도 결속되지 않았다. 조건 B 는 사실 0건이 허용되지 않는다'); process.exit(1) }
   const v=s=>String(s??'');
+  const KIND=['passage','query'];
   const bound=g.filter(x=>{
     const e=x&&x.evidence_ref;
     if(!e||typeof e!=='object') return false;
+    if(!KIND.includes(v(e.kind))) return false;   // 스키마가 정한 두 종류만 결속이다
     if(!v(e.source).trim()) return false;
     return v(e.text).trim().length>0;
   });
@@ -698,8 +711,11 @@ test -f "$PRE" || { echo "사전등록 문서가 없다: $PRE — 조건 A 를 �
 PRE_AT=$(git log --format=%cI -1 -- "$PRE")
 test -n "$PRE_AT" || { echo "사전등록 문서가 커밋되지 않았다 — 실행 전 고정을 확인할 수 없다"; exit 1; }
 A_AT=$(git log --format=%cI -1 --diff-filter=A -- .pccp/fc-coupon-a/work.json)
-echo "사전등록 커밋=$PRE_AT / 조건 A 산출 최초 커밋=${A_AT:-<미커밋>}"
-if [ -n "$A_AT" ] && [ "$PRE_AT" \> "$A_AT" ]; then
+# 대조의 한쪽이 없으면 **건너뛰지 않고 막는다.** 이전 판은 `[ -n "$A_AT" ]` 로 감싸서, 조건 A 산출을
+# 커밋하지 않으면 순서 판정이 통째로 사라졌다 — 사후에 사전등록을 쓰고도 통과하는 경로다.
+test -n "$A_AT" || { echo "조건 A 산출(.pccp/fc-coupon-a/work.json)이 커밋되지 않았다 — 순서 대조의 한쪽이 없어 판정이 성립하지 않는다. Task 10 이 실행 직후 커밋한다"; exit 1; }
+echo "사전등록 커밋=$PRE_AT / 조건 A 산출 최초 커밋=$A_AT"
+if [ "$PRE_AT" \> "$A_AT" ]; then
   echo "순서 역전: 사전등록이 조건 A 산출보다 늦다 — 기대값을 산출 뒤에 적었다"; exit 1
 fi
 
@@ -742,6 +758,11 @@ node -e 'const fs=require("fs");
   const dog=L.find(l=>l.startsWith("|") && l.includes("dogfood 점수"));
   if(!dog) fail.push("Success Metrics 의 dogfood 행을 찾을 수 없다");
   else if(/TBD/.test(dog)) fail.push("dogfood 채점 항목이 아직 TBD 다");
+  // 인용률 기준선. Acceptance 가 "기준선 수치가 PRD 에 기입됐다" 를 요구하는데 어느 명령도 보지
+  // 않았다. 기입 전 문구("기준선은 첫 과제 1라운드")가 그대로면 아직 수치가 아니다.
+  const cite=L.find(l=>l.startsWith("|") && l.includes("서비스 고유 근거 인용률"));
+  if(!cite) fail.push("Success Metrics 의 인용률 행을 찾을 수 없다");
+  else if(!/\d+(\.\d+)?\s*%/.test(cite)) fail.push("인용률 행에 기준선 수치(%)가 없다 — Task 12 가 실측값을 기입해야 한다");
   if(fail.length){ console.log("Task 1 미완:\n  "+fail.join("\n  ")); process.exit(1) }
   console.log("Task 1 확인: Q1·Q2·Q5 종료, Milestone 1 = in-progress, dogfood 3항목 기입")'
 
@@ -904,6 +925,22 @@ node -e 'const fs=require("fs");
     if(!fs.readFileSync(f,"utf8").includes(NEED)){ console.log(f+" 에 작업 이름 검증 규칙("+NEED+")이 없다 — .pccp/ 밖 쓰기를 막는 문장이 본문에 있어야 한다"); process.exit(1) }
   }
   console.log("작업 이름 검증: 규칙이 표본 "+(bad.length+good.length)+"건을 정확히 가르고, 3개 명령 본문에 규칙이 적혀 있다")'
+
+# 14) **실제 과제가 승인 없이 단계를 올리지 않았는가.** `next.md` 가 **일반적으로** 거부하는지는
+#     판정할 수 없다(§위협 모델의 표 2행 — 명령은 산문이다). 그러나 **이번 실행이 승인을 건너뛰었는지**
+#     는 산출물로 판정된다: Validation 5 가 fc-coupon-b 의 `3-한장` 통과를 요구하므로 그 폴더는
+#     `0-근거` 를 지나온 것이고, 지나왔다면 `approvals` 에 그 단계의 항목이 있어야 한다. 없으면
+#     승인 없이 올라간 것이다. 일반 보장이 아니라 **이번 실행에 대한 반증**이고, 그 차이를 여기 적는다.
+node -e "const fs=require('fs');
+  const p='./.pccp/fc-coupon-b/work.json';
+  if(!fs.existsSync(p)){ console.log(p+' 없음 — Task 11 이 조건 B 를 돌리지 않았다'); process.exit(1) }
+  const w=JSON.parse(fs.readFileSync(p,'utf8'));
+  const a=Array.isArray(w.approvals)?w.approvals:[];
+  if(a.length===0){ console.log('approvals 가 비었다 — 3-한장까지 온 작업에 단계 승인이 하나도 없다. next.md 의 승인 확인이 실제로는 안 돈 것이다'); process.exit(1) }
+  const bad=a.filter(x=>!x||typeof x!=='object'||!String(x.stage||'').trim()||!String(x.at||'').trim());
+  if(bad.length){ console.log('형식이 깨진 approvals 항목 '+bad.length+'개 — {stage, at} 이 필수다(next.md §1)'); process.exit(1) }
+  if(!a.some(x=>x.stage==='0-근거')){ console.log('approvals 에 0-근거 항목이 없다 — 이 계획이 새로 넣은 단계를 승인 없이 지나쳤다. 기록된 단계: '+a.map(x=>x.stage).join(', ')); process.exit(1) }
+  console.log('승인 기록 확인: approvals '+a.length+'건, 0-근거 승인 존재. (이번 실행의 반증이지 next.md 의 일반 보장은 아니다)')"
 
 ```
 
@@ -1264,11 +1301,11 @@ R2 는 4건 전부 흡수했다. 반려 0건 — architect 는 인용 좌표를 
 
 ## Acceptance
 
-**체크 표시가 인수가 아니다. `Validation` 블록 19개(0~13 + 5b·7b·9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
+**체크 표시가 인수가 아니다. `Validation` 블록 20개(0~14 + 5b·7b·9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
 돌아서 어느 하나가 실패하면 거기서 멈춘다 — 7번(판본 대조)도, 9b(무결성 배선)도 예외가 아니다.
 R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 지적했고, 문서 안의 체크로는 그것을
 막을 수 없다 — 막는 방법은 **판정을 사람의 표시에서 명령의 출력으로 옮기는 것**뿐이다. 아래 목록은
-무엇을 봐야 하는지의 안내이고, 완료 여부는 그 19개가 전부 통과하는 것으로 정한다.
+무엇을 봐야 하는지의 안내이고, 완료 여부는 그 20개가 전부 통과하는 것으로 정한다.
 **9·10 을 아래에서 따로 언급하는 것은 "체크박스로는 흉내조차 낼 수 없는 항목" 이라는 뜻이지
 나머지가 인수가 아니라는 뜻이 아니다**(R10 invariant/CRITICAL — 이전 문장이 그렇게 읽혔다). 특히 **Validation 10 은 Task 10~12 를 실행하지
 않으면 통과할 수 없다** — `.pccp/fc-coupon-{a,b}/` 는 실제 과제를 돌려야만 생긴다.
@@ -1290,7 +1327,8 @@ R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 �
 - [ ] 조건 A 의 `condition_a_status` 가 기록되고, Task 12 의 채점이 그 값을 인용한다
 - [ ] 최상위에 잘못 놓인 `blocking_axis` 를 무결성 케이스가 잡는다
 - [ ] 핵심 주장이 **파일 경로가 아니라 passage 또는 측정 질의**에 결속돼 있다 — **상위 라벨(`문서화된 규칙`·`실측 관측`) 전건**이 그렇다 (Validation 5b). 하위 라벨은 결속을 요구하지 않는다
-- [ ] 승인 없이 단계를 올리려 할 때 `next.md` 가 **거부하는 것을 1회 관측**하고 출력을 기록했다 — **사람 관측이지 명령의 판정이 아니다**(§위협 모델의 표). 이 항목만은 Validation 블록이 판정하지 않는다
+- [ ] 승인 없이 단계를 올리려 할 때 `next.md` 가 **거부하는 것을 1회 관측**하고 출력을 기록했다 — **사람 관측이지 명령의 판정이 아니다**(§위협 모델의 표)
+- [ ] **이번 실행이 승인을 건너뛰지 않았다** — `.pccp/fc-coupon-b/work.json` 의 `approvals` 에 `0-근거` 항목이 있다 (Validation 14). 일반 보장이 아니라 이번 실행에 대한 반증이다
 - [ ] 작업 이름의 경로 탈출 규칙이 세 명령 본문에 **적혀 있다** (Validation 13) — **적혀 있음이지 지켜짐이 아니다**(§위협 모델의 표)
 - [ ] **`sections[].grounds_ref` 가 전부 배열이고 끊어진 참조가 없다** (Validation 10 — 대응이 없으면 빈 배열)
 - [ ] **PRD 의 Plan 경로 문자열이 Task 1·13 에서 동일하다** — Validation 7 이 "없다" 와 "다르다" 를 구분해 말한다
