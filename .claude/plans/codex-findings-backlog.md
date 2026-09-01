@@ -16,3 +16,4 @@
 | 2026-09-01 | MEDIUM | .claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md | santa R0 B(gpt-5.4): Task 7 의 템플릿 3종·measurement-contract 6칸을 어느 Validation 도 읽지 않는다 · id=santa-r0-b6 |
 | 2026-09-01 | MEDIUM | .claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md | santa R0 B(gpt-5.4): 계획이 PRD §Risks 의 "다음 단계 입력이 비어서 막힌다" 기제를 반려했는데 PRD 정정을 어느 Task 도 하지 않는다 — 구현 후 PRD 와 명령이 서로 다른 차단 기제를 말한다 · id=santa-r0-b7 |
 | 2026-09-01 | MEDIUM | .claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md | santa R0 B(gpt-5.4): selftest 개수 산술이 "기존 6" 기준인데 현재 selftest() 의 A() 호출은 9건 — 총 23 을 맞추려다 기존 단정 3건을 지울 압력 · id=santa-r0-b8 |
+| 2026-09-01 | MEDIUM | .claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md | santa R1 B(gpt-5.4): Acceptance 의 '증거를 교체한 승격은 통과한다' 와 충돌쌍 처리에 falsifiable check 가 없다 — Validation 1 은 케이스 식별자 출력만 증명하고, Validation 2 의 혼합 fixture 는 다른 나쁜 케이스 때문에 exit 1 이라 [GP2]/[GP7] 의 실제 동작을 가리지 못한다 · id=santa-r1-b6 |

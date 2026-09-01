@@ -47,6 +47,18 @@ dogfood 채점 1회를 실측한다.
 | 승인 시점과 Task 13 해시 각인 **사이**의 본문 편집 | **위협 모델 밖 + 이미 밖에서 닫혀 있다** | UI14(작성자=승인자) · UI4(훅 없음). 그리고 이 계획을 승인하는 게이트가 심사 **직전에** 본문 해시를 계산해 승인 결정에 결속하고, 본문이 바뀌면 승인 자체가 거부된다 — 계획 안에 같은 장치를 하나 더 두는 것은 판정 규칙 3 이 금지한 그것이다. Task 13 의 각인은 그 창을 막는 장치가 아니라 **PRD 층의 포인터를 판본에 묶는 것**이고, Validation 7 이 그 일치를 명령으로 판정한다 |
 | 조건 A 의 완전한 정보 격리 | **불가능. 통제만 한다** | 모델 가중치에 이미 fc-coupon 결론이 있을 수 있다. Task 8 이 사전등록으로 **오염을 탐지**하지, 차단하지 않는다. 탐지되면 A 를 무효 처리한다 |
 
+**markdown 명령이 실제로 무엇을 하는지는 v0 에서 기계로 판정할 수 없다 — 두 통제가 여기 걸린다.**
+`ground.md`·`start.md`·`next.md` 는 실행 파일이 아니라 지시문이다(§명령의 실행 형태). 그래서 아래
+둘은 **규정된 규약**이지 **집행되는 게이트가 아니고**, 이 계획은 그보다 넓게 주장하지 않는다:
+
+| 통제 | 판정 가능한 것 | 판정 **불가능한** 것 |
+|---|---|---|
+| 작업 이름의 경로 탈출 차단 (Task 6) | 규칙 자체가 표본을 옳게 가르는가 · 세 명령 본문에 그 문장이 있는가 (Validation 13) | 명령이 **실제로** 그 규칙을 적용하는가. 본문에 문장만 있고 지키지 않아도 13번은 통과한다 |
+| 단계 승인 게이트 (Task 9 — `next.md` 의 `approvals.some(...)`) | 단계표에 `0-근거` 행이 있는가 | 승인 없이 올리려 할 때 **정말 거부하는가**. Task 11 이 사람 관측 1회로 기록하고, 그것은 자동 판정이 아니다 |
+
+집행으로 올리려면 명령을 실행 가능한 코드로 옮겨야 하고, 그것은 v0 범위 밖이다(§명령의 실행 형태 ·
+UI13). **문장의 존재를 행위의 증명으로 읽지 않는 것**이 여기서 지킬 수 있는 정직성의 전부다.
+
 **반대로, 다음 두 가지는 위협 모델 안이고 반드시 fail-closed 여야 한다** — 하네스 자신이 조용히 안 막는
 경우다. 사용자가 규칙을 껐다는 자각 없이 규칙이 안 도는 것은 위조가 아니라 **하네스의 거짓말**이다.
 
@@ -59,9 +71,26 @@ PRD 가 `Milestone 1 착수 조건: Q1 확정` 이라고 못박았고, Q1 은 �
 
 | # | 확정 | 근거 |
 |---|---|---|
-| Q1 | 첫 실제 과제 = **fc-coupon, 조건 A(서비스 정보 미제공) / 조건 B(제공)** | 사용자 확정 (2026-09-01) |
-| Q2 | dogfood 채점 3항목 = **서비스 정합**(판별) · **근거 실재성**(판별) · **두괄식 준수**(대조군) | 사용자 확정. 판별 2 + 대조 1 로 채점자 편향 자체를 관측한다 |
+| Q1 | 첫 실제 과제 = **fc-coupon, 조건 A(서비스 정보 미제공) / 조건 B(제공)** | 사용자 발화. 이 계획 §User Intent 의 **UI1** 이 그 발화의 기록이다 |
+| Q2 | dogfood 채점 3항목 = **서비스 정합**(판별) · **근거 실재성**(판별) · **두괄식 준수**(대조군) | 사용자 발화(§User Intent **UI2** — "이번 계획에서 지금 고정한다"). **어느 3항목인가는 이 계획의 판단**이다: 판별 2 + 대조 1 로 채점자 편향 자체를 관측한다 |
 | Q5 | 판정 규칙 2 의 3대 차단 항목은 `hits: 1` 에서도 `block` 등록을 허용한다. 단 `born_from.blocking_axis` 에 **셋 중 어느 것인지 명시**해야 하고, 그 규칙은 `rule_overrides` 로 낮출 수 없다 | `CLOSED-BY-RELABEL` 의 block/`retire_when` 모순과 `/pccp:learn` 의 2회 승격 정책 충돌을 규칙집 안에 적어 해소 |
+
+**세 칸의 출처가 서로 다르다 — 뭉뚱그리지 않는다.** Q1·Q2 는 사용자가 말한 것이고 §User Intent 표(UI1·UI2)가
+그 기록이다. **Q5 는 사용자 발화가 아니라 이 계획의 판정이다** — 규칙집 안의 모순(`CLOSED-BY-RELABEL` 이
+`hits: 1` 인데 `level: block` 이고 `retire_when` 이 "폐기하지 않는다")을 §CLAUDE.md 판정 규칙 2 에 비추어
+해소한 것이다. 사용자에게 물어서 정한 것으로 읽히면 안 된다.
+
+**이 표는 아직 PRD 에 반영되지 않았다 — 지금 두 문서는 서로 다른 것을 말한다.** 현재 작업트리의
+PRD 는 Q1·Q2·Q5 를 열린 채로 두고 Milestone 1 을 `pending` 으로 둔다. 그 상태에서 이 표만 읽으면
+"무엇이 Milestone 1 인가" 의 정본이 둘이 되고, PRD 만 읽는 사람은 Q1(a)가 fc-coupon 을 **실격**시킨
+것으로 본다. 그러므로:
+
+- **PRD 가 정본이고, 이 표는 PRD 에 쓸 값이다.** 반영 전까지 이 표는 결정의 기록이지 현행 상태가 아니다
+- **Task 1 이 그 반영이고, 태스크 순서상 맨 앞이다.** Validation 7b 가 반영 여부를 명령으로 판정한다 —
+  Q1·Q2·Q5 가 `- [x]` 이고 TBD 가 없는지, Milestone 1 이 `in-progress` 인지, dogfood 행의 `TBD` 가
+  사라졌는지. 반영이 없으면 인수 블록이 거기서 멈춘다
+- 따라서 "정본이 둘" 인 창은 **Task 1 이 끝나기 전까지**이고, 그 창이 닫혔는지는 사람 눈이 아니라
+  7b 가 본다
 
 **Q1 의 선정 규칙 (a) 위반을 명시한다.** PRD 는 *"결과를 미리 알지 못하는 과제일 것 — fc-coupon 은
 답을 아는 문제라 하네스 성능을 측정하지 못한다"* 라고 적었다. 사용자의 A/B 구성은 그 약점을 **오라클로
@@ -437,6 +466,12 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   무효 처리**한다. 무효도 기록으로 남긴다 — Q7 이 요구한 반대편 재료다 (5) **판정 결과를 기계가 읽을 수
   있는 자리에 적는다** — `.pccp/fc-coupon-a/work.json` 의 `condition_a_status` 를 `valid` 또는
   `invalidated-leak` 로. 산문에만 적으면 Task 12 가 못 읽는다
+- **Action (사전등록은 조건 A 실행 전에 `커밋`까지 한다)**: 파일을 만드는 것으로 끝내지 않는다.
+  `git add docs/2026-09-01-fc-coupon-ab-leakage-control.md && git commit` 까지 하고 **그 다음에**
+  조건 A(Task 10)를 돌린다. Validation 6 이 `git log` 로 이 커밋의 존재를 요구하는데, 이전 판은
+  커밋하라는 지시가 어느 태스크에도 없어서 **지시를 정확히 따라도 인수가 실패**했다. 커밋 시각이
+  증명이라서가 아니라(위조 가능 — 아래 Validate 참조), **작업트리에만 있는 파일은 나중에 조용히
+  고쳐 쓸 수 있어** 사전등록이 사전등록이 아니게 되기 때문이다
 - **Mirror**: `plugins/pccp/commands/hermes.md` 의 "확인 못 한 것을 확인된 것처럼 적지 않는다"
 - **Validate**: 봉투와 사전등록이 **서로 다른 파일**이고, 사전등록 파일이 §Task 8 의 "읽지 않는 것"
   목록에 들어 있다. 사전등록 문서가 조건 A 실행 전에 존재한다. **커밋 시각은 보조 확인이다** —
@@ -480,6 +515,16 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   `condition_a_status` 가 두 값 중 하나로 채워져 있다
 
 ### Task 11: fc-coupon 조건 B 실행 (2라운드)
+- **Action (명령 사슬 — 적지 않으면 Validation 5 가 죽는다)**: 조건 B 도 조건 A(Task 10)와 **같은 사슬**을
+  끝까지 돈다. 이전 판은 이 태스크의 Action 에 `/pccp:ground` 만 적어 두었고, 그러면 `.pccp/fc-coupon-b`
+  는 `0-근거` 에서 멈춘다 — 그런데 Validation 5 는 같은 폴더가 **`3-한장` 을 통과(exit 0)** 하기를
+  요구한다. 실행 지시와 인수 조건이 어긋나 있었다.
+  ```
+  라운드 1: /pccp:ground → /pccp:start → /pccp:next ×2   (Task 10 과 동일)
+           ↳ 종료 직후 round1-grounds.json 스냅샷 (아래)
+  라운드 2: /pccp:ground → /pccp:start → /pccp:next ×2
+           ↳ 이관 확인 + 승격 시도 1회
+  ```
 - **Action**: 서비스 문서를 제공하고 같은 과제를 돌린다. **`/pccp:ground` 를 같은 작업 폴더에서
   두 번 실행한다** — 1회차가 `grounds` 를 만들고, 2회차가 그것을 `_previous.grounds` 로 옮기며 새
   `grounds` 를 쓴다. "2라운드" 가 무엇을 두 번 하는 것인지 적지 않으면 이관이 안 도는 채로 끝난다
@@ -563,6 +608,11 @@ node -e 'const fs=require("fs");
   if(rules){
     if(!rules.stages||!rules.stages["0-근거"]) miss.push("Task 5: rules.stages 에 0-근거 가 없다");
     if(!(rules.rules||[]).some(r=>r.id==="GROUND-LABEL-PROMOTION")) miss.push("Task 5: GROUND-LABEL-PROMOTION 규칙이 없다");
+    // Q5 정합이 규칙집 안에 실제로 남았는가. assertRulesSane 의 (3)은 **최상위** blocking_axis 만 보므로
+    // 필드가 아예 없으면 조용히 통과한다 — Task 5 의 Q5 항목만 빼먹어도 아무 줄도 실패하지 않았다.
+    [["GROUND-LABEL-PROMOTION","라운드 간 근거 소실"],["CLOSED-BY-RELABEL","미해결 항목의 표기 변경 종결"]]
+      .forEach(([id,axis])=>{ const r=(rules.rules||[]).find(x=>x.id===id);
+        if(r && !((r.born_from||{}).blocking_axis)) miss.push("Task 5: "+id+" 의 born_from.blocking_axis 가 없다 (기대: \""+axis+"\") — Q5 의 승격 예외가 규칙집에 안 남았다"); });
   }
   ["ground-promotion","ground-empty","ground-override-off"].forEach(f=>{
     if(!fs.existsSync("plugins/pccp/fixtures/"+f+"/work.json")) miss.push("Task 4: fixtures/"+f+"/work.json 이 없다") });
@@ -621,7 +671,7 @@ expect_exit 0 "fc-coupon-b 가 3-한장 을 통과한다" -- \
 #     막는 주체도 검사기가 아니라 이 인수 블록이다 — 새 검사 종류를 만들지 않는다(UI13·판정 규칙 3).
 node -e "const fs=require('fs');
   const p='./.pccp/fc-coupon-b/work.json';
-  if(!fs.existsSync(p)){ console.log(p+' 없음 — Task 10 이 조건 B 를 돌리지 않았다'); process.exit(1) }
+  if(!fs.existsSync(p)){ console.log(p+' 없음 — Task 11 이 조건 B 를 돌리지 않았다'); process.exit(1) }
   const w=JSON.parse(fs.readFileSync(p,'utf8'));
   const g=Array.isArray(w.grounds)?w.grounds:[];
   if(g.length===0){ console.log('조건 B 의 grounds 가 0건 — 서비스 문서를 제공한 실행에서 근거가 하나도 결속되지 않았다. 조건 B 는 사실 0건이 허용되지 않는다'); process.exit(1) }
@@ -632,8 +682,12 @@ node -e "const fs=require('fs');
     if(!v(e.source).trim()) return false;
     return v(e.text).trim().length>0;
   });
-  if(bound.length===0){ console.log('grounds '+g.length+'건 전부 결속이 비었다 — evidence_ref.source 만 있고 text 가 없다. 파일 경로만 적는 것은 결속이 아니다(Task 6)'); process.exit(1) }
-  console.log('조건 B 결속 확인: grounds '+g.length+'건 중 '+bound.length+'건이 passage 또는 측정 질의 원문에 걸렸다')"
+  const TOP=['문서화된 규칙','실측 관측'];
+  const top=g.filter(x=>TOP.includes(v(x&&x.label)));
+  if(top.length===0){ console.log('조건 B 의 grounds '+g.length+'건 중 상위 라벨(문서화된 규칙·실측 관측)이 0건 — PRD Success Metrics 의 인용률 분자가 비어 기준선을 셀 수 없다'); process.exit(1) }
+  const unbound=top.filter(x=>!bound.includes(x));
+  if(unbound.length){ console.log('상위 라벨인데 결속이 빈 근거 '+unbound.length+'건: '+unbound.map(x=>v(x.id)||'(id없음)').join(' ')+' — 이 두 라벨은 passage 원문 또는 측정 질의를 반드시 가진다. 1건만 결속돼도 통과하던 이전 판의 구멍이다'); process.exit(1) }
+  console.log('조건 B 결속 확인: grounds '+g.length+'건, 상위 라벨 '+top.length+'건 전부 passage 또는 측정 질의 원문에 결속. 하위 라벨(미상·가정·추론·보고된 진술)은 결속을 요구하지 않는다')"
 
 # 6) 사전등록 — **판정 가능한 것과 불가능한 것을 나눈다.** 이전 판은 두 줄 다 `|| true` 로 끝나
 #    사전등록 문서가 **아예 없어도 조용히 통과**했다. 문서의 존재와 커밋 여부는 판정 가능하므로 막는다.
@@ -834,6 +888,9 @@ expect_exit 1 "실제 과제(fc-coupon-b)의 무근거 승격 시도가 막힌�
 #     `<이름>` 을 검증하라는 문장이 어느 명령에도 없었다. 규칙 자체를 표본으로 한 번 갈라 보고,
 #     세 명령 본문에 그 규칙이 실제로 적혀 있는지 본다 — 명령은 산문이라 실행으로 판정할 수 없고,
 #     판정 가능한 것은 **규칙의 정확성**과 **문장의 존재** 둘이다. 그 둘까지가 한계다.
+#     **이 줄은 구멍이 닫혔다는 증명이 아니다.** 명령이 본문에 규칙을 적어 놓고 지키지 않아도 13번은
+#     통과한다 — 명령은 산문이라 행위를 실행으로 확인할 수 없다(§위협 모델의 표). 여기서 막는 것은
+#     "규칙이 아예 안 적혀 있는 것" 이고, "적혀 있는데 안 지키는 것" 은 v0 의 위협 모델 밖이다.
 node -e 'const fs=require("fs");
   const OK=/^[A-Za-z0-9._-]+$/;
   const reject=n=>!(OK.test(n)&&n!=="."&&n!=="..");
@@ -1232,7 +1289,9 @@ R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 �
 - [ ] **PRD `Plan` 칸의 해시가 `--hash-plan` 재계산값과 일치한다** (Validation 7번이 명령으로 판정)
 - [ ] 조건 A 의 `condition_a_status` 가 기록되고, Task 12 의 채점이 그 값을 인용한다
 - [ ] 최상위에 잘못 놓인 `blocking_axis` 를 무결성 케이스가 잡는다
-- [ ] 핵심 주장이 **파일 경로가 아니라 passage 또는 측정 질의**에 결속돼 있다
+- [ ] 핵심 주장이 **파일 경로가 아니라 passage 또는 측정 질의**에 결속돼 있다 — **상위 라벨(`문서화된 규칙`·`실측 관측`) 전건**이 그렇다 (Validation 5b). 하위 라벨은 결속을 요구하지 않는다
+- [ ] 승인 없이 단계를 올리려 할 때 `next.md` 가 **거부하는 것을 1회 관측**하고 출력을 기록했다 — **사람 관측이지 명령의 판정이 아니다**(§위협 모델의 표). 이 항목만은 Validation 블록이 판정하지 않는다
+- [ ] 작업 이름의 경로 탈출 규칙이 세 명령 본문에 **적혀 있다** (Validation 13) — **적혀 있음이지 지켜짐이 아니다**(§위협 모델의 표)
 - [ ] **`sections[].grounds_ref` 가 전부 배열이고 끊어진 참조가 없다** (Validation 10 — 대응이 없으면 빈 배열)
 - [ ] **PRD 의 Plan 경로 문자열이 Task 1·13 에서 동일하다** — Validation 7 이 "없다" 와 "다르다" 를 구분해 말한다
 - [ ] 조건 A·B 산출물이 각각 존재하고, 인용률 **기준선 수치**가 PRD Success Metrics 에 기입됐다
