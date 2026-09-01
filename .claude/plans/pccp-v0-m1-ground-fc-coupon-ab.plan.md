@@ -378,6 +378,12 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
 - **Action (산출 경계 — 어디에 무엇을 쓰는가)**: R4 architect/HIGH 가 지적한 공백이다. 명시한다.
   - **정본은 `.pccp/<이름>/work.json` 의 `grounds[]` 다.** `/pccp:ground` 가 이 배열을 직접 채운다.
     검사도(`label_promotion`) 다음 단계(`/pccp:start`)도 이 배열만 읽는다
+  - **작업 이름은 경로가 아니다 — `<이름>` 을 그대로 경로에 붙이지 않는다.** `/pccp:ground`·
+    `/pccp:start`·`/pccp:next` 는 인자로 받은 이름이 `^[A-Za-z0-9._-]+$` 를 만족하지 않으면
+    **아무것도 쓰지 않고 멈춘다**. `.` 과 `..` 자체도 거부한다(정규식은 통과시킨다).
+    구분자나 절대 경로가 들어오면 `.pccp/../../docs/x` 처럼 `.pccp/` **밖으로**
+    `work.json`·`ground.md` 를 써서 임의 파일을 덮을 수 있다. 이것은 새 검사 장치가 아니라
+    **명령이 자기 인자를 확인하는 것**이다 — 검사기(`lint.mjs`)는 손대지 않는다(UI13)
   - **`.pccp/<이름>/ground.md` 는 사람이 읽는 파생본**이다. 둘이 어긋나면 `work.json` 이 맞다. 파생본을
     손으로 고쳐도 검사는 안 바뀐다 — 그래서 정본이 하나여야 한다
     - **생성 주체와 시점**: `/pccp:ground` 가 `grounds[]` 를 쓴 **직후 같은 실행에서** 파생한다. 사람이
@@ -605,9 +611,43 @@ expect_exit 0 "fc-coupon-b 가 0-근거 를 통과한다" -- \
 expect_exit 0 "fc-coupon-b 가 3-한장 을 통과한다" -- \
   node plugins/pccp/scripts/lint.mjs --work .pccp/fc-coupon-b --stage 3-한장
 
-# 6) 사전등록이 조건 A 실행보다 이른가 — **판정이 아니라 기록이다**(아래 주). 일부러 실패시키지 않는다.
-git log --format=%cI -1 -- docs/2026-09-01-fc-coupon-ab-leakage-control.md || true
-git log --format=%cI -1 --diff-filter=A -- .pccp/fc-coupon-a/work.json || true
+# 5b) **조건 B 는 `grounds: []` 로 통과할 수 없다.** 5번은 완주(exit 0)만 보고, 10번은
+#     `g.length===0` 에서 조기 종료하며, 11번은 빈 배열을 정상 이관으로 받는다 — 셋을 합치면
+#     `.pccp/fc-coupon-b/work.json` 이 `grounds: []` 인 채로 이 계획 전체가 통과한다. 그러면
+#     M1 이 주장하는 것(핵심 주장이 passage·측정 질의에 걸린다)이 **한 번도 시연되지 않은 채**
+#     완료 처리된다.
+#     **사실 0건 허용(PRD §Scope 7)과 충돌하지 않는다.** 그것은 하네스 규칙이고 조건 A·표본에는
+#     그대로 적용된다. 여기서 막는 것은 **서비스 문서를 제공한 실행인 조건 B** 하나뿐이고,
+#     막는 주체도 검사기가 아니라 이 인수 블록이다 — 새 검사 종류를 만들지 않는다(UI13·판정 규칙 3).
+node -e "const fs=require('fs');
+  const p='./.pccp/fc-coupon-b/work.json';
+  if(!fs.existsSync(p)){ console.log(p+' 없음 — Task 10 이 조건 B 를 돌리지 않았다'); process.exit(1) }
+  const w=JSON.parse(fs.readFileSync(p,'utf8'));
+  const g=Array.isArray(w.grounds)?w.grounds:[];
+  if(g.length===0){ console.log('조건 B 의 grounds 가 0건 — 서비스 문서를 제공한 실행에서 근거가 하나도 결속되지 않았다. 조건 B 는 사실 0건이 허용되지 않는다'); process.exit(1) }
+  const v=s=>String(s??'');
+  const bound=g.filter(x=>{
+    const e=x&&x.evidence_ref;
+    if(!e||typeof e!=='object') return false;
+    if(!v(e.source).trim()) return false;
+    return v(e.text).trim().length>0;
+  });
+  if(bound.length===0){ console.log('grounds '+g.length+'건 전부 결속이 비었다 — evidence_ref.source 만 있고 text 가 없다. 파일 경로만 적는 것은 결속이 아니다(Task 6)'); process.exit(1) }
+  console.log('조건 B 결속 확인: grounds '+g.length+'건 중 '+bound.length+'건이 passage 또는 측정 질의 원문에 걸렸다')"
+
+# 6) 사전등록 — **판정 가능한 것과 불가능한 것을 나눈다.** 이전 판은 두 줄 다 `|| true` 로 끝나
+#    사전등록 문서가 **아예 없어도 조용히 통과**했다. 문서의 존재와 커밋 여부는 판정 가능하므로 막는다.
+#    시각의 선후는 `git commit --date=` 로 위조 가능하므로 **증명이 아니다** — 그러나 순서가
+#    뒤집혀 있는 것은 위조 없이도 성립하는 증거다. 없는 것은 막고, 있는 것은 어긋날 때만 막는다.
+PRE=docs/2026-09-01-fc-coupon-ab-leakage-control.md
+test -f "$PRE" || { echo "사전등록 문서가 없다: $PRE — 조건 A 를 채점할 기대값이 존재하지 않는다"; exit 1; }
+PRE_AT=$(git log --format=%cI -1 -- "$PRE")
+test -n "$PRE_AT" || { echo "사전등록 문서가 커밋되지 않았다 — 실행 전 고정을 확인할 수 없다"; exit 1; }
+A_AT=$(git log --format=%cI -1 --diff-filter=A -- .pccp/fc-coupon-a/work.json)
+echo "사전등록 커밋=$PRE_AT / 조건 A 산출 최초 커밋=${A_AT:-<미커밋>}"
+if [ -n "$A_AT" ] && [ "$PRE_AT" \> "$A_AT" ]; then
+  echo "순서 역전: 사전등록이 조건 A 산출보다 늦다 — 기대값을 산출 뒤에 적었다"; exit 1
+fi
 
 # 7) 판본 결속 — PRD 의 Plan 해시와 계획 파일의 재계산값이 같은가 (사람 눈이 아니라 명령이 판정)
 PLAN=.claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md
@@ -629,6 +669,27 @@ node -e 'const fs=require("fs");
   if(rec==="pending"){ console.log("판본 미각인: Task 13 을 아직 안 돌렸다"); process.exit(1) }
   if(rec!==actual){ console.log("판본 표류: PRD="+rec+" 실제="+actual); process.exit(1) }
   console.log("판본 일치: "+plan+" @ "+rec)' "$PLAN" "$ACTUAL"
+
+# 7b) **Task 1 의 나머지 PRD 편집이 실제로 됐는가.** 7번은 `Plan` 칸 하나만 본다 — 그 칸만 채우고
+#     Q1·Q2·Q5 를 연 채로, Milestone 1 을 `pending` 인 채로, dogfood 행을 `TBD` 인 채로 두어도
+#     7번은 통과한다. Task 1 이 요구한 네 편집 중 하나만 판정되고 있었다.
+node -e 'const fs=require("fs");
+  const L=fs.readFileSync(".claude/prds/pccp-v0.prd.md","utf8").split(/\r?\n/);
+  const fail=[];
+  for(const q of ["Q1","Q2","Q5"]){
+    const line=L.find(l=>/^- \[[ x]\] \*\*/.test(l) && l.includes("**"+q+" "));
+    if(!line){ fail.push(q+": Open Questions 에서 찾을 수 없다"); continue }
+    if(!/^- \[x\]/.test(line)) fail.push(q+": 아직 미해결 표기다");
+    if(/TBD/.test(line)) fail.push(q+": 본문에 TBD 가 남아 있다");
+  }
+  const m1=L.find(l=>/^\|\s*1\s*\|/.test(l) && l.includes("서비스 근거 확보 단계"));
+  if(!m1) fail.push("Delivery Milestones 1행을 찾을 수 없다");
+  else if(!/\|\s*in-progress\s*\|/.test(m1)) fail.push("Milestone 1 Status 가 in-progress 가 아니다");
+  const dog=L.find(l=>l.startsWith("|") && l.includes("dogfood 점수"));
+  if(!dog) fail.push("Success Metrics 의 dogfood 행을 찾을 수 없다");
+  else if(/TBD/.test(dog)) fail.push("dogfood 채점 항목이 아직 TBD 다");
+  if(fail.length){ console.log("Task 1 미완:\n  "+fail.join("\n  ")); process.exit(1) }
+  console.log("Task 1 확인: Q1·Q2·Q5 종료, Milestone 1 = in-progress, dogfood 3항목 기입")'
 
 # 8) 0-근거 삽입이 기존 단계 발화를 밀지 않았는가 — **찍는 게 아니라 판정한다.**
 #    이전 판은 규칙 목록을 출력하고 기대값을 주석으로만 적었다. 단계가 밀려도 조용히 통과했다
@@ -769,14 +830,34 @@ node -e "const fs=require('fs');
 expect_exit 1 "실제 과제(fc-coupon-b)의 무근거 승격 시도가 막힌다" -- \
   node plugins/pccp/scripts/lint.mjs --work .pccp/fc-coupon-b/blocked-attempt --stage 0-근거
 
+# 13) **작업 이름이 경로로 해석되지 않는가.** Task 6·9 가 `.pccp/<이름>/` 아래로 파일을 늘리는데,
+#     `<이름>` 을 검증하라는 문장이 어느 명령에도 없었다. 규칙 자체를 표본으로 한 번 갈라 보고,
+#     세 명령 본문에 그 규칙이 실제로 적혀 있는지 본다 — 명령은 산문이라 실행으로 판정할 수 없고,
+#     판정 가능한 것은 **규칙의 정확성**과 **문장의 존재** 둘이다. 그 둘까지가 한계다.
+node -e 'const fs=require("fs");
+  const OK=/^[A-Za-z0-9._-]+$/;
+  const reject=n=>!(OK.test(n)&&n!=="."&&n!=="..");
+  const bad=["../x","..\\x","/etc/x","a/b",".","..",""];
+  const good=["fc-coupon-a","fc-coupon-b","v2attempt1-rejected"];
+  const wrong=bad.filter(n=>!reject(n)).concat(good.filter(n=>reject(n)));
+  if(wrong.length){ console.log("작업 이름 규칙이 표본을 틀리게 가른다: "+JSON.stringify(wrong)); process.exit(1) }
+  const NEED="[A-Za-z0-9._-]+";
+  for(const f of ["plugins/pccp/commands/ground.md","plugins/pccp/commands/start.md","plugins/pccp/commands/next.md"]){
+    if(!fs.existsSync(f)){ console.log(f+" 가 없다"); process.exit(1) }
+    if(!fs.readFileSync(f,"utf8").includes(NEED)){ console.log(f+" 에 작업 이름 검증 규칙("+NEED+")이 없다 — .pccp/ 밖 쓰기를 막는 문장이 본문에 있어야 한다"); process.exit(1) }
+  }
+  console.log("작업 이름 검증: 규칙이 표본 "+(bad.length+good.length)+"건을 정확히 가르고, 3개 명령 본문에 규칙이 적혀 있다")'
+
 ```
 
 **규칙집 무결성은 `--selftest` 가 아니라 `lint()` 진입부에서 확인한다**(Task 2c). `--selftest` 는 개발자가
 부를 때만 돌아서, 승인 뒤의 표류를 운영 실행이 못 본다. 별도 스크립트는 만들지 않는다 — 검사기를 새로
 만드는 게 목적이 아니다(UI13).
 
-**6번은 근거가 아니라 편의다.** `git commit --date=` 로 앞당길 수 있어 시각만으로는 아무것도 증명하지
-못한다(R3 invariant/MEDIUM). 조건 A 의 유효성을 실제로 판정하는 것은 **내용 대조**다 — Task 10 이
+**6번은 둘로 갈린다.** 사전등록 문서의 **존재와 커밋 여부**는 판정이고 실패하면 막는다 — 이전 판은
+그것마저 `|| true` 로 흘려, 기대값 문서가 아예 없어도 통과했다. 반면 **시각의 선후는 근거가 아니다**:
+`git commit --date=` 로 앞당길 수 있어 시각만으로는 아무것도 증명하지 못한다(R3 invariant/MEDIUM).
+그래서 순서는 **역전됐을 때만** 막는다 — 위조 없이 성립하는 사건이기 때문이다. 조건 A 의 유효성을 실제로 판정하는 것은 **내용 대조**다 — Task 10 이
 산출물을 사전등록과 대조해 `.pccp/fc-coupon-a/work.json` 의 `condition_a_status` 를
 `valid` / `invalidated-leak` 로 적고, Task 12 가 그 값을 읽어 채점에 반영한다. 시각은 그 대조를 언제
 했는지 보는 보조 기록이다.
@@ -1126,11 +1207,11 @@ R2 는 4건 전부 흡수했다. 반려 0건 — architect 는 인용 좌표를 
 
 ## Acceptance
 
-**체크 표시가 인수가 아니다. `Validation` 블록 17개(0~12 + 9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
+**체크 표시가 인수가 아니다. `Validation` 블록 19개(0~13 + 5b·7b·9b·9c·9d)가 **전부** 인수다.** 블록은 `set -e` 로
 돌아서 어느 하나가 실패하면 거기서 멈춘다 — 7번(판본 대조)도, 9b(무결성 배선)도 예외가 아니다.
 R4 invariant 가 "체크박스는 구현 전에도 칠 수 있다" 를 세 번 지적했고, 문서 안의 체크로는 그것을
 막을 수 없다 — 막는 방법은 **판정을 사람의 표시에서 명령의 출력으로 옮기는 것**뿐이다. 아래 목록은
-무엇을 봐야 하는지의 안내이고, 완료 여부는 그 17개가 전부 통과하는 것으로 정한다.
+무엇을 봐야 하는지의 안내이고, 완료 여부는 그 19개가 전부 통과하는 것으로 정한다.
 **9·10 을 아래에서 따로 언급하는 것은 "체크박스로는 흉내조차 낼 수 없는 항목" 이라는 뜻이지
 나머지가 인수가 아니라는 뜻이 아니다**(R10 invariant/CRITICAL — 이전 문장이 그렇게 읽혔다). 특히 **Validation 10 은 Task 10~12 를 실행하지
 않으면 통과할 수 없다** — `.pccp/fc-coupon-{a,b}/` 는 실제 과제를 돌려야만 생긴다.
