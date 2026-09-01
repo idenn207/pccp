@@ -28,3 +28,4 @@ PRD 를 쓰기 전 단계의 조사 산출물을 둔다. 각 문서는 `## Premi
 | […codex-02-rules-and-korean.md](2026-08-28-planning-harness-codex-02-rules-and-korean.md) | 2026-08-28 | active | 규칙 스키마 판정·수명·한국어 |
 | […codex-03-literature-and-practice.md](2026-08-28-planning-harness-codex-03-literature-and-practice.md) | 2026-08-28 | active | 논문 직독·현장 기록·기획 선례 |
 | […codex-04-ideas-and-skepticism.md](2026-08-28-planning-harness-codex-04-ideas-and-skepticism.md) | 2026-08-28 | active | 회의론자 감사·설계 아이디어·상충 유지 |
+| [2026-09-01-pccp-external-parts-deep-survey.md](2026-09-01-pccp-external-parts-deep-survey.md) | 2026-09-01 | active | 기획 하네스용 외부 부품 심층 조사 — 검증·구조 재설계·PRD 개정안 |
