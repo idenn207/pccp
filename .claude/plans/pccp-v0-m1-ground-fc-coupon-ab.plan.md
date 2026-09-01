@@ -190,10 +190,11 @@ norm(e) = `${e.kind.length}:${e.kind}|${e.source.length}:${e.source}|${e.text.le
 
 | File | Action | Task | Why |
 |---|---|---|---|
-| `.claude/prds/pccp-v0.prd.md` | UPDATE | 1 | Q1·Q2·Q5 를 닫고 답을 적는다. Milestone 1 행을 `in-progress` + `경로 @ 해시` 로 |
+| `.claude/prds/pccp-v0.prd.md` | UPDATE | 1, 12, 13 | T1: Q1·Q2·Q5 를 닫고 답을 적는다 · Milestone 1 행 `in-progress` + `경로 @ pending`. T12: `Success Metrics` 인용률 행에 **기준선 수치** 기입. T13: 같은 칸의 `pending` 을 해시로 교체 |
 | `plugins/pccp/scripts/lint.mjs` | UPDATE | 2, 3 | fail-open 2건 수정 · 매 실행 규칙집 무결성 · `--hash-plan` 모드 (T2). `0-근거` 단계 + `label_promotion` (T3) |
 | `plugins/pccp/rules/rules.json` | UPDATE | 5 | `stages` 에 `0-근거`. `GROUND-LABEL-PROMOTION` 등록. `blocking_axis` 기입(Q5) |
 | `plugins/pccp/fixtures/ground-promotion/work.json` | CREATE | 4 | 새 검사의 회귀 표본 |
+| `plugins/pccp/fixtures/ground-promotion-ok/work.json` | CREATE | 4 | 위반 0건 표본 — 증거를 교체한 승격이 **통과**하는지(거짓 양성 아님) |
 | `plugins/pccp/fixtures/ground-empty/work.json` | CREATE | 4 | 사실 0건 표본 — 빈 `grounds` 가 통과하는지 |
 | `plugins/pccp/fixtures/ground-override-off/work.json` | CREATE | 4 | `rule_overrides` 로 끄려는 표본 — 하한이 무시하는지 |
 | `plugins/pccp/commands/ground.md` | CREATE | 6 | `0-근거` 단계 명령. **영어**(UI7) |
@@ -361,9 +362,16 @@ R5 심사가 순서 관련 지적 5건을 냈다. 문서 순서가 실행 순서
   들어 있다. Task 2(b) 의 하한이 실제 작업 파일에서 무시되는지를 여기서 본다. selftest 케이스 `[T2b]` 는
   함수 수준의 증명이고, 운영 실행이 `work.json` 의 override 를 무시하는지는 **별개 사실**이다
   (R11 test/CRITICAL)
+- **Action (4번째 표본 — 거짓 양성 증명)**: `fixtures/ground-promotion-ok/work.json` — **위반이 하나도
+  없는** 표본이다. `_previous.grounds` 대비 라벨이 올라간 근거가 1건 있고, 그 근거의
+  `evidence_ref` 가 `_previous` 의 것과 **다르다**(증거를 교체했으므로 승격이 정당하다). 강등 1건과
+  변화 없음 1건을 같이 넣어 사다리 양방향을 덮는다. `ground-promotion` 은 "막는가" 를 보고 이 표본은
+  **"안 막는가"** 를 본다 — 모든 승격을 막는 구현은 앞의 표본만으로는 통과한다(다른 위반 때문에 어차피
+  exit 1 이다). Validation 2b 가 이 표본으로 exit 0 을 단정한다
 - **Mirror**: `plugins/pccp/fixtures/v2attempt1-rejected/work.json` 의 최상위 키 구성. `rule_overrides` 를
   실제로 쓰는 유일한 기존 표본이라 형태를 그대로 따른다
 - **Validate**: `--work plugins/pccp/fixtures/ground-promotion --stage 0-근거` **exit 1**,
+  `--work plugins/pccp/fixtures/ground-promotion-ok --stage 0-근거` **exit 0**(거짓 양성 아님),
   `--work plugins/pccp/fixtures/ground-empty --stage 0-근거` **exit 0**,
   `--work plugins/pccp/fixtures/ground-override-off --stage 0-근거` **exit 1**(override 를 무시하고 막는다)
 
@@ -625,7 +633,7 @@ node -e 'const fs=require("fs");
       .forEach(([id,axis])=>{ const r=(rules.rules||[]).find(x=>x.id===id);
         if(r && !((r.born_from||{}).blocking_axis)) miss.push("Task 5: "+id+" 의 born_from.blocking_axis 가 없다 (기대: \""+axis+"\") — Q5 의 승격 예외가 규칙집에 안 남았다"); });
   }
-  ["ground-promotion","ground-empty","ground-override-off"].forEach(f=>{
+  ["ground-promotion","ground-promotion-ok","ground-empty","ground-override-off"].forEach(f=>{
     if(!fs.existsSync("plugins/pccp/fixtures/"+f+"/work.json")) miss.push("Task 4: fixtures/"+f+"/work.json 이 없다") });
   if(miss.length){ console.log("선행 미완료 — 아래를 끝내고 다시 돌린다:\n  "+miss.join("\n  ")); process.exit(1) }
   console.log("선행 확인 통과: 실행기·규칙집·표본이 모두 제자리에 있다")'
@@ -653,6 +661,14 @@ rm -f .selftest.out
 # 2) 새 검사가 실제로 막는가 (Task 4 가 만든 표본)
 expect_exit 1 "무근거 승격이 막힌다" -- \
   node plugins/pccp/scripts/lint.mjs --work plugins/pccp/fixtures/ground-promotion --stage 0-근거
+
+# 2b) **거짓 양성이 아닌가 — 증거를 교체한 승격은 통과해야 한다.** 2번은 "막는가" 만 본다. 모든 승격을
+#     막는 구현도 2번을 통과하고(다른 위반 항목 때문에 어차피 exit 1), Validation 1 은 케이스 식별자
+#     출력만 보므로 `[GP2]` 가 찍혔다는 것으로는 그 케이스가 무엇을 했는지 알 수 없다. 그래서
+#     **위반이 하나도 없는 표본**을 따로 둔다 — 여기서 exit 1 이 나오면 검사가 과잉 차단이다.
+#     Acceptance 의 '증거를 교체한 승격은 통과한다 (거짓 양성 아님)' 행을 판정하는 유일한 줄이다.
+expect_exit 0 "증거를 교체한 승격은 통과한다 (거짓 양성 아님)" -- \
+  node plugins/pccp/scripts/lint.mjs --work plugins/pccp/fixtures/ground-promotion-ok --stage 0-근거
 
 # 3) 사실 0건은 통과하는가 — 금지되는 것은 승격뿐
 expect_exit 0 "빈 grounds 가 0-근거 를 통과한다" -- \
@@ -729,10 +745,14 @@ ACTUAL=$(node plugins/pccp/scripts/lint.mjs --hash-plan "$PLAN")
 node -e 'const fs=require("fs");
   const plan=process.argv[1], actual=process.argv[2];
   const prd=fs.readFileSync(".claude/prds/pccp-v0.prd.md","utf8");
-  const rows=[...prd.matchAll(/`?([^\s`|]+\.plan\.md)`?\s*@\s*([0-9a-f]{64}|pending)/g)]
+  // **Milestone 1 행 안에서만 찾는다.** 이전 판은 PRD 전체를 훑어서, Plan 칸을 그대로 두고
+  // 아무 문단에 "경로 @ 해시" 를 붙여 넣어도 통과했다 — 결속하려던 그 칸이 비어 있는데도.
+  const m1=prd.split(/\r?\n/).find(l=>/^\|\s*1\s*\|/.test(l) && l.includes("서비스 근거 확보 단계"));
+  if(!m1){ console.log("PRD Delivery Milestones 에서 Milestone 1 행을 찾을 수 없다 (Task 1 미실행 또는 표 구조 변경)"); process.exit(1) }
+  const rows=[...m1.matchAll(/`?([^\s`|]+\.plan\.md)`?\s*@\s*([0-9a-f]{64}|pending)/g)]
     .map(m=>({path:m[1],hash:m[2]}));
   const mine=rows.filter(r=>r.path===plan);
-  if(!rows.length){ console.log("PRD Delivery Milestones 에 \"경로 @ 값\" 형태의 Plan 칸이 없다 (Task 1 미실행)"); process.exit(1) }
+  if(!rows.length){ console.log("Milestone 1 행의 Plan 칸에 \"경로 @ 값\" 형태가 없다 (Task 1 미실행). 행 전문: "+m1.trim()); process.exit(1) }
   if(!mine.length){ console.log("PRD 에 Plan 항목은 있는데 **경로가 다르다**:\n  기록="+rows.map(r=>r.path).join(", ")+"\n  기대="+plan+"\nTask 1 과 Task 13 은 저장소 상대 POSIX 경로 문자열을 그대로, 서로 같게 적는다"); process.exit(1) }
   if(mine.length>1){ console.log("같은 경로가 "+mine.length+"번 기록됐다 — 어느 것이 정본인지 알 수 없다"); process.exit(1) }
   const rec=mine[0].hash;
