@@ -1,0 +1,80 @@
+{
+  "$comment": "승인-판본 결속 표본. artifact_hash 는 손으로 적지 않았다 — node plugins/pccp/scripts/lint.mjs --work <이 폴더> --check-approval --json 의 rows[].expected 를 그대로 옮겼다. 구현이 바뀌면 이 값도 같이 갱신해야 한다.",
+  "name": "approval-fixture",
+  "round": 1,
+  "stage": "2-구성",
+  "grounds": [
+    {
+      "id": "g1",
+      "label": "실측 관측",
+      "claim": "쿠폰 발급 실패 화면에서 이탈한 사람이 그 주 전체 이탈의 4분의 1이다",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/sample-log.md",
+        "text": "발급 실패 후 이탈 24.8%"
+      }
+    },
+    {
+      "id": "g2",
+      "label": "보고된 진술",
+      "claim": "상담 창구에 같은 문의가 반복해서 들어온다",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-000",
+        "text": "coupon_issue_fail 이벤트 주간 집계"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": "지금 무엇이 새는가",
+      "why": "읽는 사람의 첫 반응인 \"그게 큰 문제인가\" 에 숫자로 답한다",
+      "depends_on": [
+        "s0",
+        "s2"
+      ],
+      "grounds_ref": [
+        "g1",
+        "g2"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s2",
+      "title": "왜 지금인가",
+      "why": "다음 반응인 \"나중에 해도 되지 않나\" 를 막는다",
+      "depends_on": [
+        "s1"
+      ],
+      "grounds_ref": [
+        "g2"
+      ],
+      "body": ""
+    }
+  ],
+  "open_issues": [],
+  "approvals": [
+    {
+      "stage": "0-근거",
+      "round": 1,
+      "at": "2026-09-02",
+      "artifact_hash": "d0cce086ad56b92a473ab4c876db1eede5de2f7484dad1e0bf5770f1d3adc2ea",
+      "note": "표본: 0-근거 단계를 이 판본에 결속"
+    },
+    {
+      "stage": "1-제목",
+      "round": 1,
+      "at": "2026-09-02",
+      "artifact_hash": "444e3d0544c638f42507bcbea30f73aabc7cce52e1796def238589c07d792bfe",
+      "note": "표본: 1-제목 단계를 이 판본에 결속"
+    },
+    {
+      "stage": "2-구성",
+      "round": 1,
+      "at": "2026-09-02",
+      "artifact_hash": "071fc47f021e7cc59c0aa9a5b045fa893e441b63692fbd727ad6fb353e7cff72",
+      "note": "표본: 2-구성 단계를 이 판본에 결속"
+    }
+  ]
+}

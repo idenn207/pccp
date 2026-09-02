@@ -109,6 +109,25 @@ If `work.json` already has a `grounds` array from an earlier run, **move it to `
 before writing the new one.** Without that move the promotion check always sees a first round and
 never blocks anything — the one thing this stage exists to block.
 
+In that same write, **raise `work.round` by one and set `work.stage` back to `0-근거`.** Both halves
+are load-bearing and neither works alone:
+
+- The round bump is what makes the retirement **legible**. Approvals are matched on
+  `{stage, round}`, so a new round starts with zero of them and `--check-approval` answers
+  `missing` — "not approved yet in this round" — instead of `stale`, which reads as "someone
+  edited something". Both refuse to advance; only one of them names what actually happened.
+  The version binding already does the refusing: `grounds` is in every stage's projection, so
+  swapping the grounds kills every approval of that round on its own. The one case the bump adds
+  is a re-ground that produces byte-identical grounds — there the hashes still match, and without
+  the bump a round-1 approval would carry into round 2 unexamined. That is the gap measured in
+  `.pccp/fc-coupon-b/score.md`.
+- The stage reset is what makes the new round reachable. `/pccp:next` works from the current stage,
+  so a work item left at `3-한장` while every predecessor approval is retired has no documented way
+  back to `0-근거`. Resetting the stage puts the ledger where the approvals now are.
+
+If `work.json` has no `grounds` yet, this is the first round: leave `round` at `1` and do not touch
+`stage`.
+
 Then write `.pccp/<name>/ground.md`: one row per entry in `grounds[]`, plus a single column showing
 the label change against `_previous.grounds`. One round back only. Deeper history belongs to the
 ledger milestone, not here.

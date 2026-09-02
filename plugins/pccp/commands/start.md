@@ -48,6 +48,7 @@ argument-hint: [과제 이름 또는 한 줄 설명]
   "title": "과제 이름",
   "audience": "읽는 사람과 그가 이미 아는 것",
   "stage": "1-제목",
+  "round": 1,
   "style": { "name": "평서체", "forbid": ["습니다", "합니다", "입니다"] },
   "rule_params": { "STYLE-FIXED": { "phrases": ["습니다", "합니다", "입니다"] } },
   "rule_overrides": { "STYLE-FIXED": "warn" },
@@ -58,6 +59,19 @@ argument-hint: [과제 이름 또는 한 줄 설명]
   "open_issues": [],
   "approvals": []
 }
+```
+
+`round` 는 라운드 번호다. `/pccp:ground` 를 다시 돌려 근거를 갈아 끼우면 그것이 올라가고,
+올라간 라운드에는 승인이 0건이므로 앞 라운드의 승인으로는 넘어가지 못한다.
+
+`approvals` 는 `/pccp:next` 가 채운다. 항목 하나의 형태는 이렇다 —
+`artifact_hash` 는 **`--check-approval --json` 이 찍은 값을 옮겨 적는 것**이지 손으로 만드는 값이
+아니다. 이것이 승인을 그 시점 판본에 묶는 유일한 칸이다.
+
+```json
+{ "stage": "1-제목", "round": 1, "at": "2026-09-02",
+  "artifact_hash": "<--check-approval --json 의 그 단계 expected>",
+  "note": "사용자가 확인한 내용 요지" }
 ```
 
 `grounds` 는 `/pccp:ground` 가 채운다. 이 명령은 키만 두고 손대지 않는다 — 정본이 하나여야 한다.

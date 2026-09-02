@@ -5,8 +5,10 @@
 //   node scripts/lint.mjs --work <작업폴더> [--stage <단계>] [--json]
 //   node scripts/lint.mjs --selftest
 //   node scripts/lint.mjs --hash-plan <파일>
+//   node scripts/lint.mjs --work <작업폴더> --check-approval [--json]
 //
 // exit 0 = 막을 위반 없음 / exit 1 = block 위반 있음 / exit 2 = 실행 실패
+// --check-approval 은 exit 3 = 승인 없음/무효 를 더 쓴다 (1 은 lint 의 block 이라 안 쓴다)
 
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
@@ -17,6 +19,27 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const RULES_PATH = join(HERE, '..', 'rules', 'rules.json')
 
 const STAGE_ORDER = ['0-근거', '1-제목', '2-구성', '3-한장', '4-전체', '발행']
+
+// ---------- 단계별 승인이 덮는 필드 ----------
+// 자기 단계 산출 + 앞 단계 산출까지이고 뒤 단계는 안 덮는다.
+// 전체를 덮으면 4-전체 에서 본문 한 글자를 고칠 때 1-제목 승인까지 죽어, 사람이 절차를 건너뛴다.
+//
+// grounds 에는 **키를 두지 않는다.** 여섯 행이 전부 참인 플래그는 끌 수 없는 스위치이고
+// 틀리게 적힐 수만 있는 자리다. 조건을 지우면 한 행에서 빠뜨리는 실수 자체가 성립하지 않는다.
+// grounds 는 stageProjection 이 조건 없이 넣는다.
+
+const SEC_TITLE = ['id', 'title']
+const SEC_ORDER = [...SEC_TITLE, 'why', 'depends_on', 'grounds_ref']
+const SEC_BODY = [...SEC_ORDER, 'body']
+
+const STAGE_FIELDS = {
+  '0-근거': { section: [] },
+  '1-제목': { section: SEC_TITLE },
+  '2-구성': { section: SEC_ORDER },
+  '3-한장': { section: SEC_BODY },
+  '4-전체': { section: SEC_BODY },
+  '발행': { section: SEC_BODY, open_issues: true },
+}
 
 // ---------- 증거 동일성 ----------
 // 세 값을 그냥 이어 붙이면 서로 다른 증거가 같은 문자열이 된다.
@@ -299,6 +322,118 @@ function hashPlan(file) {
   if (!existsSync(file)) throw new Error(`파일 없음: ${file}`)
   return hashPlanText(readFileSync(file, 'utf8'))
 }
+// ---------- 승인의 판본 결속 ----------
+// 승인은 그 시점 산출물 판본에 묶인다. 판본이 바뀌면 승인이 죽는다.
+//
+// 투영은 **배열**을 낸다 — 문자열 이어붙이기가 아니다. norm() 이 길이 접두로 푼 문제를
+// 여기서는 구조로 푼다: JSON.stringify 가 따옴표와 이스케이프로 경계를 만들어서
+// ["ab","c"] 와 ["a","bc"] 가 서로 다른 문자열이 된다.
+
+export function stageProjection(work, stage) {
+  const f = STAGE_FIELDS[stage]
+  if (!f) throw new Error(`모르는 단계: ${stage}`)
+  const out = []
+  // grounds 는 조건 없이 항상 들어간다 — 근거가 바뀌면 그 라운드의 승인은 전부 죽어야 한다.
+  out.push((work.grounds || []).map(g =>
+    [g?.id, g?.label, g?.evidence_ref?.kind, g?.evidence_ref?.source, g?.evidence_ref?.text, g?.claim].map(v)))
+  // 배열 필드(depends_on·grounds_ref)는 **원문 순서 그대로** — 정렬하면 순서 변경이 안 잡힌다.
+  //
+  // 덮는 필드가 하나도 없으면(`0-근거`) 절 배열을 **아예 넣지 않는다.** `sections.map(s => [])`
+  // 을 넣으면 필드는 안 새도 **절 개수**가 샌다. 그러면 0-근거 승인 뒤 1-제목 에서 제목을 쓰는
+  // 것만으로 근거가 한 글자도 안 바뀐 채 승인이 stale 이 된다 — 정상 흐름의 첫 전이가 자기 승인을
+  // 죽인다. 빈 배열을 넣어 절 수와 무관한 자리를 만든다.
+  out.push(f.section.length
+    ? (work.sections || []).map(s => f.section.map(k =>
+      Array.isArray(s?.[k]) ? s[k].map(v) : v(s?.[k])))
+    : [])
+  // open_issues 는 발행 단계에서만 덮는다. 이 줄이 없으면 발행 승인이 open_issues 변경을 못 잡는다.
+  if (f.open_issues) out.push((work.open_issues || []).map(o =>
+    [o?.id, o?.status, o?.closure?.kind, o?.closure?.evidence, o?.target_hash, o?.predicate].map(v)))
+  return out
+}
+
+// 단계 이름을 해시 안에 넣는다. `3-한장` 과 `4-전체` 는 덮는 필드가 같아서(SEC_BODY) 투영만으로는
+// 두 단계의 해시가 **글자까지 같아진다** — 원장에 같은 값이 두 줄 적히고, 사람이 두 승인을 구별할
+// 근거가 없어진다. 단계를 섞으면 각 승인의 해시가 자기 단계까지 함께 가리킨다.
+//
+// 이것이 두 단계를 갈라 주지는 않는다. `4-전체` 는 `3-한장` 이 안 덮는 것을 여전히 하나도 안 덮고,
+// 나머지 절 본문을 채우면 두 승인이 함께 죽는다. **v0 은 그 대가를 그대로 낸다** — 절 단위 결속
+// (승인이 어느 절을 덮는지 기록)은 상태를 새로 만드는 일이라 PRD 의 열린 질문으로 올린다.
+export function stageArtifactHash(work, stage) {
+  return createHash('sha256')
+    .update(JSON.stringify([stage, stageProjection(work, stage)]), 'utf8')
+    .digest('hex')
+}
+
+// 라운드는 정수로 강제한다. work.round 가 "2" 이고 a.round 가 2 면 === 가 거짓이라
+// 정상 승인이 통째로 missing 이 된다 — 결속 기제가 타입 하나로 무너진다.
+// "2" 를 조용히 2 로 바꾸지 않고 **던진다.** 진입부가 exit 2 로 죽는다.
+const asRound = x => {
+  if (x === undefined || x === null) return 1
+  if (typeof x !== 'number' || !Number.isInteger(x) || x < 1)
+    throw new Error(`round 는 1 이상의 정수여야 한다 — ${JSON.stringify(x)}`)
+  return x
+}
+
+export function checkApprovals(work) {
+  const round = asRound(work.round)
+  const cur = v(work.stage)
+  const at = STAGE_ORDER.indexOf(cur)
+  // 모르는 단계는 던진다. slice(0, -1 + 1) 은 빈 배열이라 필수 접두가 사라지고
+  // "전부 묶였다" 가 공허하게 참이 된다 — 오타 단계 하나로 검사가 통째로 통과하는 자리다.
+  if (at < 0) throw new Error(`모르는 단계: ${cur}`)
+  const required = STAGE_ORDER.slice(0, at + 1)
+
+  const mine = (work.approvals || []).filter(a => asRound(a?.round) === round)  // 오른쪽도 asRound
+  // 같은 {stage, round} 가 여럿이면 **마지막 것**이 재승인이다.
+  const last = new Map()
+  for (const a of mine) {
+    const stage = v(a?.stage)
+    const expected = stageArtifactHash(work, stage)   // 모르는 stage 면 여기서 throw -> exit 2
+    // `없으면` 은 falsy 로 정한다. artifact_hash: null / "" 을 적어 넣는 것이
+    // unbound 를 빠져나가는 길이 되면 안 된다.
+    const state = !a?.artifact_hash ? 'unbound'
+      : a.artifact_hash !== expected ? 'stale'
+        : 'bound'
+    last.set(stage, { stage, round, state, expected, actual: v(a?.artifact_hash) })
+  }
+  // **승인이 없는 필수 단계는 행이 없는 것이 아니라 missing 행이다.** 있는 승인만 보면
+  // 4-전체 승인 하나만 남은 원장이 ok 를 낸다 — 앞 단계가 통째로 사라진 것을 못 본다.
+  // expected 를 실어 준다: 첫 승인이 "빈 항목을 쓰고 다시 돌려 해시를 채우는" 두 번 쓰기 없이 끝난다.
+  for (const stage of required) {
+    if (last.has(stage)) continue
+    last.set(stage, { stage, round, state: 'missing', expected: stageArtifactHash(work, stage), actual: '' })
+  }
+  // 판정 대상은 **필수 접두뿐이다.** `last` 에는 현재 단계보다 뒤 단계의 승인도 들어 있을 수 있고
+  // (앞 라운드의 잔재, 손으로 되돌린 stage), 그것까지 세면 `1-제목` 에 서 있는 사람에게 `4-전체`
+  // 가 죽었다는 행이 나간다 — 아직 오지도 않은 단계다. 필수 접두를 slice 로 좁혀 놓고 판정은 안
+  // 좁히면 그 둘이 어긋난다. required 는 STAGE_ORDER 의 접두라 순서도 그대로다.
+  const rows = required.map(s => last.get(s))
+  const bad = rows.filter(r => r.state !== 'bound')
+  // 우선순위는 사람이 먼저 할 일 순서다: missing > unbound > stale > ok
+  const verdict = bad.some(r => r.state === 'missing') ? 'missing'
+    : bad.some(r => r.state === 'unbound') ? 'unbound'
+      : bad.length ? 'stale'
+        : 'ok'
+  // **전 단계를 본다.** 현재 단계만 보면 제목을 고치고 마지막 단계만 재승인하는 우회가 열린다.
+  return { ok: verdict === 'ok', verdict, round, rows }
+}
+
+const APPROVAL_WORD = { bound: '묶임', stale: '판본 바뀜', unbound: '결속 없음', missing: '승인 없음' }
+
+export function renderApprovals(res) {
+  const lines = [`라운드 ${res.round} · 판정: ${res.verdict}${res.ok ? '' : ' (넘어가지 않는다)'}`]
+  for (const r of res.rows) {
+    const head = `  ${r.stage.padEnd(8)} ${APPROVAL_WORD[r.state] || r.state}`
+    lines.push(r.state === 'bound' || r.state === 'missing'
+      ? head
+      : `${head}  기대 ${r.expected.slice(0, 12)} / 실제 ${(r.actual || '(없음)').slice(0, 12)}`)
+    if (r.state !== 'bound') {
+      lines.push(`           이 단계의 판본 해시: ${r.expected}`)
+    }
+  }
+  return lines.join('\n')
+}
 
 // ---------- 실행 ----------
 
@@ -557,6 +692,152 @@ function selftest() {
   A(needAxis.length === 0,
     `hits<2 인 block 규칙은 born_from.blocking_axis 로 예외를 남겨야 한다 — 빠진 것: ${needAxis.join(', ')}`)
 
+
+  // ---------- 승인의 판본 결속 [AP1]~[AP13] ----------
+  // 표본은 매번 새로 만든다. 앞 케이스가 고친 것이 뒤 케이스로 새면 무엇이 참인지 알 수 없다.
+  const W = () => ({
+    round: 1, stage: '2-구성',
+    grounds: [
+      { id: 'g1', label: '실측 관측', claim: '발급 실패가 전체의 12%',
+        evidence_ref: { kind: 'passage', source: 'docs/a.md', text: '원문 한 줄' } },
+      { id: 'g2', label: '가정', claim: '사용자는 재시도한다',
+        evidence_ref: { kind: 'query', source: 'GA4:p-1', text: '질의 한 줄' } },
+    ],
+    sections: [
+      { id: 's1', title: '제목1', why: '첫 반론에 답한다', depends_on: [], grounds_ref: ['g1'], body: '' },
+      { id: 's2', title: '제목2', why: '두 번째 반론', depends_on: ['s1'], grounds_ref: [], body: '' },
+    ],
+    open_issues: [], approvals: [],
+  })
+  const DEAD = '0'.repeat(64)
+  const bindAll = w => {
+    w.approvals = STAGE_ORDER.slice(0, STAGE_ORDER.indexOf(w.stage) + 1).map(s => ({
+      stage: s, round: w.round, at: '2026-09-02', artifact_hash: stageArtifactHash(w, s), note: 'selftest',
+    }))
+    return w
+  }
+
+  A(throws(() => stageProjection(W(), '없는단계')) !== null,
+    '[AP1] stageProjection 이 모르는 단계에 throw 한다')
+
+  const gexp = JSON.stringify(W().grounds.map(g =>
+    [g.id, g.label, g.evidence_ref.kind, g.evidence_ref.source, g.evidence_ref.text, g.claim]))
+  A(STAGE_ORDER.every(s => JSON.stringify(stageProjection(W(), s)[0]) === gexp),
+    '[AP2] 여섯 단계 전부에서 첫 원소가 grounds 투영이다 (조건 없이 들어간다)')
+
+  // 필드 목록과 **순서**를 값으로 못박는다. 구현을 되읽지 않는다.
+  A(JSON.stringify(stageProjection(W(), '1-제목')[1][0]) === JSON.stringify(['s1', '제목1']) &&
+    JSON.stringify(stageProjection(W(), '2-구성')[1][1]) === JSON.stringify(['s2', '제목2', '두 번째 반론', ['s1'], []]),
+    '[AP3] section 투영이 STAGE_FIELDS[stage].section 의 필드만, 그 순서로 담는다')
+
+  const wNull = W(); wNull.sections[0].why = null; delete wNull.sections[1].why
+  const wBlank = W(); wBlank.sections[0].why = ''; wBlank.sections[1].why = ''
+  A(stageArtifactHash(wNull, '2-구성') === stageArtifactHash(wBlank, '2-구성'),
+    '[AP4] null·undefined·누락 필드가 v() 를 거쳐 전부 "" 로 같아진다')
+
+  A(stageArtifactHash(W(), '2-구성') === stageArtifactHash(W(), '2-구성'),
+    '[AP5] 같은 입력이면 같은 해시다 (결정성)')
+
+  const wAbC = W(); wAbC.sections[0].depends_on = ['ab', 'c']
+  const wABc = W(); wABc.sections[0].depends_on = ['a', 'bc']
+  A(stageArtifactHash(wAbC, '2-구성') !== stageArtifactHash(wABc, '2-구성'),
+    '[AP6] ["ab","c"] 와 ["a","bc"] 가 서로 다른 해시다 (이어붙이기 충돌 없음)')
+
+  const wBody = W(); wBody.sections[0].body = '3-한장 에서 채운 본문'
+  A(stageArtifactHash(wBody, '1-제목') === stageArtifactHash(W(), '1-제목') &&
+    stageArtifactHash(wBody, '3-한장') !== stageArtifactHash(W(), '3-한장'),
+    '[AP7] body 를 채워도 1-제목 해시가 그대로다 (뒤 단계 필드 제외)')
+
+  const wMiss = W(); wMiss.stage = '1-제목'
+  wMiss.approvals = [{ stage: '0-근거', round: 1, artifact_hash: stageArtifactHash(wMiss, '0-근거') }]
+  A(checkApprovals(wMiss).verdict === 'missing',
+    '[AP8] 현재 단계 승인이 없으면 missing')
+
+  const wUnb = W(); wUnb.stage = '0-근거'
+  wUnb.approvals = [{ stage: '0-근거', round: 1 }]
+  A(checkApprovals(wUnb).verdict === 'unbound',
+    '[AP9] artifact_hash 가 없으면 unbound')
+
+  const wSt = W(); wSt.stage = '0-근거'
+  wSt.approvals = [{ stage: '0-근거', round: 1, artifact_hash: DEAD }]
+  A(checkApprovals(wSt).verdict === 'stale',
+    '[AP10] 해시가 다르면 stale')
+
+  const wPrev = bindAll(W())                       // 0-근거·1-제목·2-구성 전부 묶임
+  wPrev.approvals[1].artifact_hash = DEAD          // 앞 단계 하나만 죽인다
+  const rPrev = checkApprovals(wPrev)
+  A(rPrev.ok === false && rPrev.verdict === 'stale' &&
+    rPrev.rows.find(r => r.stage === '2-구성').state === 'bound',
+    '[AP11] 앞 단계가 stale 이면 현재 단계가 bound 여도 ok 가 거짓이다')
+
+  const wDup = bindAll(W())
+  const okBefore = checkApprovals(wDup).ok
+  wDup.approvals.push({ stage: '2-구성', round: 1, artifact_hash: DEAD, note: '재승인(깨진 해시)' })
+  A(okBefore === true && checkApprovals(wDup).verdict === 'stale',
+    '[AP12] 같은 {stage, round} 가 여럿이면 마지막 것을 본다 (재승인)')
+
+  const wRoundL = W(); wRoundL.round = '1'                       // 왼쪽
+  const wRoundR = bindAll(W()); wRoundR.approvals[0].round = '1' // 오른쪽
+  A(throws(() => checkApprovals(wRoundL)) !== null && throws(() => checkApprovals(wRoundR)) !== null,
+    '[AP13] round 가 정수가 아니면 throw 한다 ("2" 를 조용히 2 로 바꾸지 않는다)')
+
+  // 필수 접두 완결성 — 앞 단계 승인이 **아예 없는** 것도 통과가 아니다.
+  // 있는 승인만 보면 4-전체 한 줄만 남은 원장이 ok 를 낸다.
+  const wOnlyLast = W(); wOnlyLast.stage = '4-전체'
+  wOnlyLast.approvals = [{ stage: '4-전체', round: 1, artifact_hash: stageArtifactHash(wOnlyLast, '4-전체') }]
+  A(checkApprovals(wOnlyLast).verdict === 'missing',
+    '앞 단계 승인이 없으면 현재 단계가 묶여 있어도 missing 이다')
+
+  const wBadStage = W(); wBadStage.stage = '없는단계'
+  A(throws(() => checkApprovals(wBadStage)) !== null,
+    '모르는 현재 단계는 필수 접두를 비우지 않고 throw 한다')
+
+  // 합성 행이 expected 를 싣는다 — 첫 승인이 두 번 쓰기 없이 한 번에 끝난다.
+  const wFirst = W(); wFirst.stage = '0-근거'; wFirst.approvals = []
+  const rFirst = checkApprovals(wFirst)
+  A(rFirst.rows.length === 1 && rFirst.rows[0].state === 'missing' &&
+    rFirst.rows[0].expected === stageArtifactHash(wFirst, '0-근거'),
+    '승인이 없는 단계도 expected 를 실은 행을 낸다')
+
+  const wPub = W(); wPub.stage = '발행'
+  const wPub2 = W(); wPub2.stage = '발행'; wPub2.open_issues = [{ id: 'q1', status: '열림' }]
+  A(stageArtifactHash(wPub, '발행') !== stageArtifactHash(wPub2, '발행') &&
+    stageArtifactHash(wPub, '4-전체') === stageArtifactHash(wPub2, '4-전체'),
+    'open_issues 는 발행 해시만 바꾸고 4-전체 해시는 안 바꾼다')
+
+  // [AP7] 은 body 축만 봤다. 절이 **늘어나는** 축은 안 봤고, 그 축으로 0-근거 가 샜다.
+  const wNoSec = W(); wNoSec.sections = []
+  const wOneSec = W(); wOneSec.sections = [W().sections[0]]
+  A(stageArtifactHash(wNoSec, '0-근거') === stageArtifactHash(W(), '0-근거') &&
+    stageArtifactHash(wOneSec, '0-근거') === stageArtifactHash(W(), '0-근거') &&
+    stageArtifactHash(wOneSec, '1-제목') !== stageArtifactHash(W(), '1-제목'),
+    '[AP14] 절을 더하거나 빼도 0-근거 해시가 그대로다 (절 개수가 안 샌다)')
+
+  const wStg = W(); wStg.sections[0].body = 'x'; wStg.sections[1].body = 'y'
+  A(stageArtifactHash(wStg, '3-한장') !== stageArtifactHash(wStg, '4-전체') &&
+    JSON.stringify(stageProjection(wStg, '3-한장')) === JSON.stringify(stageProjection(wStg, '4-전체')),
+    '[AP15] 덮는 필드가 같은 3-한장·4-전체 도 해시는 다르다 (단계가 해시에 들어간다)')
+
+  // 뒤 단계 승인은 판정에 안 든다. 필수 접두를 좁혀 놓고 판정을 안 좁히면 그 둘이 어긋난다.
+  const wFuture = W(); wFuture.stage = '1-제목'
+  wFuture.approvals = [
+    { stage: '0-근거', round: 1, artifact_hash: stageArtifactHash(wFuture, '0-근거') },
+    { stage: '1-제목', round: 1, artifact_hash: stageArtifactHash(wFuture, '1-제목') },
+    { stage: '4-전체', round: 1, artifact_hash: DEAD },
+  ]
+  const rFuture = checkApprovals(wFuture)
+  A(rFuture.ok === true && rFuture.rows.length === 2 &&
+    rFuture.rows.every(r => r.stage !== '4-전체'),
+    '[AP16] 현재 단계보다 뒤 단계의 죽은 승인은 판정에 안 든다')
+
+  // ---------- 표본 파일 ----------
+  // 표본은 저장소에 있는데 아무도 안 돌리면 없는 것과 같다. 여기서 돌려야 표본이 산다.
+  for (const [dir, want] of [['approval-bound', 'ok'], ['approval-stale', 'stale'], ['approval-unbound', 'unbound']]) {
+    const p = join(HERE, '..', 'fixtures', dir, 'work.json')
+    A(existsSync(p), `[AP17:${dir}] 표본이 있다 — ${p}`)
+    A(checkApprovals(JSON.parse(readFileSync(p, 'utf8'))).verdict === want,
+      `[AP17:${dir}] 표본 판정이 ${want} 다`)
+  }
   console.log(`자체 점검 통과 (${N}건)`)
 }
 
@@ -587,6 +868,7 @@ function main() {
     console.error('사용법: node scripts/lint.mjs --work <작업폴더> [--stage <단계>] [--json]')
     console.error('        node scripts/lint.mjs --selftest')
     console.error('        node scripts/lint.mjs --hash-plan <파일>')
+    console.error('        node scripts/lint.mjs --work <작업폴더> --check-approval [--json]')
     process.exit(2)
   }
 
@@ -594,6 +876,21 @@ function main() {
     const workPath = join(resolve(workDir), 'work.json')
     if (!existsSync(workPath)) { console.error(`work.json 없음: ${workPath}`); process.exit(2) }
     const work = JSON.parse(readFileSync(workPath, 'utf8'))
+    // 승인 판정은 규칙 파이프라인 **밖**이다 — rule_overrides 로 끌 수 없고, 종료 코드가 곧 판정이다.
+    // exit 3 을 쓴다. 1 은 lint 의 block 이라, 호출자가 "규칙에 막혔다" 와 "승인이 무효다" 를
+    // 종료 코드만으로 갈라야 한다.
+    if (argv.includes('--check-approval')) {
+      // `--stage` 를 조용히 무시하지 않는다. 승인 판정은 `work.stage` 하나만 본다 — 필수 접두가
+      // 거기서 나오기 때문이다. 둘을 같이 준 사람은 stage 를 골랐다고 믿고 있고, 무시하면 그가
+      // 안 본 단계의 판정을 봤다고 착각한다.
+      if (arg('--stage')) {
+        console.error('--check-approval 은 --stage 를 받지 않는다. 판정 단계는 work.json 의 stage 다')
+        process.exit(2)
+      }
+      const res = checkApprovals(work)
+      console.log(argv.includes('--json') ? JSON.stringify(res, null, 2) : renderApprovals(res))
+      process.exit(res.ok ? 0 : 3)
+    }
     const rules = JSON.parse(readFileSync(RULES_PATH, 'utf8'))
     const stage = arg('--stage') || work.stage || '1-제목'
     const report = lint(work, rules, stage)

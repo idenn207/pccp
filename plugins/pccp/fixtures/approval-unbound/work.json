@@ -1,0 +1,77 @@
+{
+  "$comment": "옛 형식 승인 표본. artifact_hash 가 없다 — 없으면 통과가 아니라 unbound 로 거부다.",
+  "name": "approval-unbound-fixture",
+  "round": 1,
+  "stage": "2-구성",
+  "grounds": [
+    {
+      "id": "g1",
+      "label": "실측 관측",
+      "claim": "쿠폰 발급 실패 화면에서 이탈한 사람이 그 주 전체 이탈의 4분의 1이다",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/sample-log.md",
+        "text": "발급 실패 후 이탈 24.8%"
+      }
+    },
+    {
+      "id": "g2",
+      "label": "보고된 진술",
+      "claim": "상담 창구에 같은 문의가 반복해서 들어온다",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-000",
+        "text": "coupon_issue_fail 이벤트 주간 집계"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": "지금 무엇이 새는가",
+      "why": "읽는 사람의 첫 반응인 \"그게 큰 문제인가\" 에 숫자로 답한다",
+      "depends_on": [
+        "s0",
+        "s2"
+      ],
+      "grounds_ref": [
+        "g1",
+        "g2"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s2",
+      "title": "왜 지금인가",
+      "why": "다음 반응인 \"나중에 해도 되지 않나\" 를 막는다",
+      "depends_on": [
+        "s1"
+      ],
+      "grounds_ref": [
+        "g2"
+      ],
+      "body": ""
+    }
+  ],
+  "open_issues": [],
+  "approvals": [
+    {
+      "stage": "0-근거",
+      "round": 1,
+      "at": "2026-09-01",
+      "note": "옛 승인: 0-근거"
+    },
+    {
+      "stage": "1-제목",
+      "round": 1,
+      "at": "2026-09-01",
+      "note": "옛 승인: 1-제목"
+    },
+    {
+      "stage": "2-구성",
+      "round": 1,
+      "at": "2026-09-01",
+      "note": "옛 승인: 2-구성"
+    }
+  ]
+}
