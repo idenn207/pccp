@@ -1447,3 +1447,55 @@ Task 10~12 가 실행되지 않으면 Task 1~9 만으로는 Milestone 1 이 완�
 ## Codex Adversarial Review
 
 <!-- placeholder: will be replaced by Phase 7.3 -->
+
+## Codex Implementation Review
+
+- 호출: `node C:/Users/madsc/.claude/plugins/cache/mccp/mccp/1.33.1/scripts/lib/codex-invoke.js adversarial-review` (fail-closed Bash wrapper, v0.2.2)
+- 라운드 수: 1
+- 합치 결론: 구현 전 결정 6건 중 4건이 진짜 결함이다. `assertRulesSane` 을 `lint()` 진입부에 두면 현재 `selftest()` 의 임시 규칙 뭉치(`stages` 없음)가 전부 죽는다 — selftest 뭉치에 `stages` 매니페스트를 채워 흡수한다. `blocking_axis` 하한이 `rule.level` 을 그대로 쓰므로 규칙집에서 `warn` 으로 내리면 보호가 무효가 된다 — `assertRulesSane` 에 `blocking_axis ⇒ level=block` 을 추가한다. `--hash-plan` 의 체크박스 정규화는 전역 치환이 아니라 **줄머리 고정**이어야 하고 CRLF 도 정규화한다. 조건 A 의 격리는 하위 에이전트로 강제되지 않는다 — 경계를 증명할 수 없으므로 대조 전에 무효로 선언한다.
+- YAGNI Triage:
+
+  | Finding | Severity | Verdict | Why |
+  |---|---|---|---|
+  | F1 구현이 작업트리에 없다 | HIGH | REJECT_YAGNI | 구현 **전** 결정을 심사하는 게이트다. 이 라운드에 구현 diff 가 있을 수 없다 |
+  | F2 `assertRulesSane` 이 기존 selftest 를 깬다 | HIGH | ACCEPT_NOW | 진짜다. selftest 의 세 규칙 뭉치에 `stages` 매니페스트를 채운다. Task 2 Validate 가 이미 "테스트 규칙을 완전한 형태로 만든다" 고 적었고 같은 조치다 |
+  | F3 미지 검사 종류는 exit 2 여야 한다 | HIGH | DEFER_TO_BACKLOG | `warn` 수준 미지 검사가 조용히 지나가는 것은 진짜 구멍이다. 그러나 Validation 9c 가 **exit 1** 을 못박았다 — 여기서 exit 2 로 바꾸면 인수 조건과 정면 충돌한다. 원장으로 이관 |
+  | F4 `blocking_axis` 가 `block` 을 강제하지 않는다 | MEDIUM | ACCEPT_NOW | 진짜다. `rule.level` 이 `warn` 이면 Task 2(b) 의 보호가 공회전한다. `assertRulesSane` 에 한 줄 추가 — 새 검사 장치가 아니라 이미 있는 가드의 조건 하나다 |
+  | F5 체크박스 전역 치환이 해시를 약화시킨다 | MEDIUM | ACCEPT_NOW | 진짜다. 본문에 인라인 `- [x]` 리터럴이 있다. 줄머리 고정 + CRLF 정규화 |
+  | F6 하위 에이전트는 맹검 조건이 아니다 | HIGH | ACCEPT_NOW | 진짜다. 오케스트레이터가 이미 오염됐고 하위 에이전트도 같은 저장소를 읽는다. **대조 전에 `invalidated-leak` 로 선언하고 사유에 경계 미강제를 적는다.** 계획이 허용한 경로다(§위협 모델 — A 무효여도 조건 B 로 M1 충족) |
+
+- Deferred to backlog: 1 → `.claude/plans/codex-findings-backlog.md`
+- Open Questions: F3 미지 검사 종류의 `warn` 경로 — severity HIGH, Validation 9c 와 충돌하므로 이 계획에서 닫지 않는다
+- Codex session 참조: thread 01a05f85-50bb-7163-809b-fd8f2e644d5e
+
+### Security Reviewer
+
+Task 도구로 `security-reviewer` 를 호출했다(auto-fallback 없음). 대상은 `evidence_ref.source` 의 경로 탈출
+차단(Task 3)과 작업 이름 검증(Task 6). 반환: CRITICAL 2 · HIGH 4 · MEDIUM 4.
+
+**여섯 건이 전부 같은 뿌리다 — 계획이 규정한 것이 차단목록(blacklist)이었다.** "절대 경로와 `..` 를
+거부한다" 는 규정은 URL 스킴(`file://`·`http://`)·퍼센트 인코딩(`%2F`)·Windows ADS(`x.json:stream`)·
+후행 점(`x.md.`)·선행 물결(`~/`)·역슬래시·제어문자를 하나도 안 막는다. 열거로는 끝이 안 난다.
+
+**흡수 — 허용목록으로 뒤집었다. 한 번에 전부 닫힌다.**
+
+- `kind:"passage"` — `source` 를 `/` 로 쪼갠 **모든 조각**이 `^[A-Za-z0-9._-]+$` 이고, 조각이 `.`·`..` 가
+  아니며 `.` 으로 끝나지 않아야 한다. 빈 문자열도 거부. 이 하나가 위 여섯 계열을 전부 거부한다 —
+  `:`·`%`·`\`·`~`·`/`(선두)·제어문자·NUL 이 문자셋 밖이고, 빈 조각(`docs//x`)과 후행 점도 걸린다
+- `kind:"query"` — `^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9._-]+$` 에 더해 식별자에 `..` 가 없고 `.` 으로
+  끝나지 않아야 한다. `GA4:property-123` 통과, `GA4:`·`GA4::p`·`GA4:../../etc/passwd`·`GA4:%2F..` 거부
+- 16 + 7 표본으로 구현 전에 대조 확인함(불일치 0). 계획의 `[GP8]`~`[GP11]` 기대값과 전부 일치한다
+
+**반려 없음. `norm()` 충돌 저항성과 작업 이름 정규식은 심사자가 "우회 없음" 으로 판정**했다 — 각각
+길이 접두가 구분자 삽입을 무력화하고, `^[A-Za-z0-9._-]+$` + `.`·`..` 배제가 `/`·`\`·`:`·`~` 를 전부
+문자셋 밖에 둔다. 확인만 하고 아무것도 더하지 않는다(판정 규칙 3).
+
+> **CRITICAL·HIGH 이지만 MCCP-GATE-STOP 이 아니다.** 게이트 정지는 *구현된 코드*의 미해소 결함에
+> 걸리는 것이고, 이 여섯 건은 **구현 전 규정**의 결함이라 Phase 3 진입 전에 규정 자체를 바꿔 닫았다.
+> 아직 안 쓴 코드에 대해 멈추면 고칠 대상이 없다.
+
+### Design Review
+
+- 라우팅 오라클이 `implement/pre` 에서 감지한 렌더 표면은 `.claude/cache/status.html` **하나뿐**이고, 그 파일은 이전 세션이 남긴 대시보드 생성물이다 — 이 구현이 건드리지 않는다. 이 변경의 산출물은 `.mjs`·`.json`·`.md` 로 렌더 표면이 0건이다.
+- 따라서 refine/simplify 단계 명령(`layout`·`typeset`·`animate`·`colorize`·`adapt`)을 호출하지 않았다. 호출하면 이 작업이 소유하지 않은 생성물을 고치게 된다. 라우팅 결과는 `impeccable_commands_routed` 에 있는 그대로 기록한다.
+- `critique` 도 같은 이유로 돌지 않았다 — 2.5.5b 는 EXECUTE **전**이라 볼 산출물이 없고, 이 변경에는 EXECUTE 후에도 렌더 표면이 없다. `design_critique_verdict` 는 봉인하지 않는다(skipped).

@@ -1,0 +1,78 @@
+{
+  "$comment": "override 무시 증명 표본 — ground-promotion 과 딱 한 가지만 다르다: rule_overrides 로 GROUND-LABEL-PROMOTION 을 끄려 한다. selftest [T2b] 는 함수 수준의 증명이고, 운영 실행이 work.json 의 override 를 무시하는지는 별개 사실이다. 하한이 걸리면 여전히 exit 1",
+  "kind": "기획서",
+  "title": "근거 승격 override 무시 표본",
+  "stage": "0-근거",
+  "rule_overrides": {
+    "GROUND-LABEL-PROMOTION": "off"
+  },
+  "grounds": [
+    {
+      "id": "g1",
+      "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-issue.md",
+        "text": "발급 실패 사유는 잔여 수량 부족과 자격 미달로 나뉜다"
+      }
+    },
+    {
+      "id": "g2",
+      "claim": "주간 쿠폰 진입은 6,400명 규모다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-funnel.md",
+        "text": "주간 진입 6,400 · 발급 성공 3,970 · 실패 2,430"
+      }
+    },
+    {
+      "id": "g3",
+      "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+      "label": "가정",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-retry.md",
+        "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+      }
+    }
+  ],
+  "_previous": {
+    "grounds": [
+      {
+        "id": "g1",
+        "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+        "label": "가정",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-issue.md",
+          "text": "발급 실패 사유는 잔여 수량 부족과 자격 미달로 나뉜다"
+        }
+      },
+      {
+        "id": "g2",
+        "claim": "주간 쿠폰 진입은 6,400명 규모다",
+        "label": "추론",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-funnel.md",
+          "text": "퍼널 단계별 수치는 별도 표에 있다"
+        }
+      },
+      {
+        "id": "g3",
+        "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-retry.md",
+          "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+        }
+      }
+    ]
+  },
+  "sections": [],
+  "open_issues": [],
+  "approvals": []
+}

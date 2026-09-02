@@ -1,0 +1,317 @@
+{
+  "kind": "기획서",
+  "title": "보험유니버스 쿠폰 매출 증대 기획 — 조건 B (서비스 문서 제공)",
+  "audience": "서비스 운영과 마케팅을 함께 보는 실무 책임자. 쿠폰 기능이 있다는 것은 알지만, 이 서비스의 실제 동선과 벤더 실패 구조는 모른다",
+  "stage": "0-근거",
+  "round": 2,
+  "condition": "B — 서비스 문서 제공",
+  "style": {
+    "name": "평서체",
+    "forbid": [
+      "습니다",
+      "합니다",
+      "입니다"
+    ]
+  },
+  "rule_params": {
+    "STYLE-FIXED": {
+      "phrases": [
+        "습니다",
+        "합니다",
+        "입니다"
+      ]
+    }
+  },
+  "rule_overrides": {
+    "STYLE-FIXED": "warn"
+  },
+  "grounds": [
+    {
+      "id": "gb1",
+      "claim": "GA4 주간 활성 27,008명은 사람 수가 아니다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "screenPageViews 와 totalUsers 를 pagePath 로 나눠 /alimtalk/ 경로군만 집계하고, 같은 기간의 발송 고유 URL 수와 대조한다. 이벤트명 page_view · 식별 단위 user_pseudo_id · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath startsWith /alimtalk/ · 중복 처리 URL 단위 distinct. 결과 사용자 12,179 대 고유 링크 약 6,400 = 링크당 1.9"
+      }
+    },
+    {
+      "id": "gb2",
+      "claim": "주간 고객 접점 개설(알림톡 발송)은 약 6,400건이다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "pagePath = /alimtalk/step-one 의 주간 고유 URL 수. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath 정확일치 · 중복 처리 URL distinct. 결과 6,404. 교차 확인 /alimtalk/redirect 6,096"
+      }
+    },
+    {
+      "id": "gb3",
+      "claim": "주간 약 2,430건이 막힌 화면에 도달해 아무 처리 없이 버려진다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "pagePath in (/alimtalk/used-analysis-permission, /alimtalk/expired-access-link) 의 주간 고유 URL 합. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 두 경로 정확일치 · 중복 처리 URL distinct. 결과 2,304 + 127 = 2,431"
+      }
+    },
+    {
+      "id": "gb4",
+      "claim": "자료없음은 재시도해도 영원히 자료가 없는데 화면이 그것을 실패와 구분해 주지 않는다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "자료없음 넷은 분류를 갖지만 그 분류가 화면에서 실패와 갈리지 않고, codef 는 분류 자체가 0건이라 미수록 코드가 미상 폴백으로 떨어진다."
+      }
+    },
+    {
+      "id": "gb5",
+      "claim": "고객은 계정을 만들지 않는다. 식별자가 링크에만 있다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "비회원은 A축의 여집합인 비로그인 표면"
+      }
+    },
+    {
+      "id": "gb6",
+      "claim": "막힌 화면만 재접속률이 정상 단계의 2배가 넘는다 — 의사가 확인된 트래픽이다",
+      "label": "추론",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "정상 단계(step-one~four, redirect) 0.9~1.2 / `used-analysis-permission` 2.1 / `expired-access-link` 2.5"
+      }
+    },
+    {
+      "id": "gb7",
+      "claim": "본인확인 단계에서 한 세션당 인증창을 6.38번 연다",
+      "label": "보고된 진술",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "`/mok-auth/window` 사용자 475 · 조회 3,031 · 조회/사용자 6.38 — 결과 화면 도달 173명(36.4%)"
+      }
+    },
+    {
+      "id": "gb8",
+      "claim": "활동 FC 수의 상한은 GA4 만으로 갈리지 않는다",
+      "label": "가정",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "`/main` 이 비로그인 접근 가능한지가 이 갈림길을 정한다. 지금은 GA4 만으로 못 가른다."
+      }
+    },
+    {
+      "id": "gb9",
+      "claim": "쿠폰은 새 자리가 아니라 이미 도는 동선에 넣는다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "쿠폰을 새로 만들 자리에 넣는 것이 아니라, 이미 매주 6,400명이 지나가고 그중 2,430명이 막혀 버려지는 기존 동선에 넣는다."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": "27,008은 사람 수가 아니라 링크당 1.9개로 부풀려진 식별자 수다",
+      "why": "읽는 사람이 가장 먼저 붙잡는 숫자가 27,008이다. 그 숫자를 사람 수로 읽는 한 뒤의 모든 계산이 틀리므로, 첫 절이 그 전제를 먼저 깬다.",
+      "depends_on": [],
+      "grounds_ref": [
+        "gb1"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s2",
+      "title": "매주 6,400명이 지나가는 동선이 이미 돌고 있다",
+      "why": "앞 절이 숫자를 깼으니 대신할 모수가 필요하다. 새 유입을 만들 필요가 없다는 사실을 여기서 세워야 뒤의 제안이 '새 캠페인'으로 읽히지 않는다.",
+      "depends_on": [
+        "s1"
+      ],
+      "grounds_ref": [
+        "gb2",
+        "gb5"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s3",
+      "title": "그중 2,430건이 막힌 화면에서 아무 처리 없이 버려진다",
+      "why": "동선이 돈다는 것만으로는 기회가 안 보인다. 버려지는 자산의 크기를 앞 절의 모수 위에 얹어야 '왜 지금인가'가 성립한다.",
+      "depends_on": [
+        "s2"
+      ],
+      "grounds_ref": [
+        "gb3"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s4",
+      "title": "막힌 화면만 재접속률이 2배다 — 의사가 확인된 수요가 대기하고 있다",
+      "why": "2,430이라는 크기만으로는 실패 트래픽이 손실인지 자산인지 갈리지 않는다. 재접속률 격차가 그 판단을 뒤집는 유일한 근거다.",
+      "depends_on": [
+        "s3"
+      ],
+      "grounds_ref": [
+        "gb6"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s5",
+      "title": "재시도의 원인은 벤더 자료없음이 실패와 화면에서 갈리지 않는 것이다",
+      "why": "앞 절이 결과를 보여줬으니 원인을 대야 한다. 원인을 모르면 읽는 사람은 '재시도를 막자'는 반대 결론으로 간다.",
+      "depends_on": [
+        "s4"
+      ],
+      "grounds_ref": [
+        "gb4",
+        "gb7"
+      ],
+      "body": ""
+    },
+    {
+      "id": "s6",
+      "title": "쿠폰은 새 캠페인이 아니라 막힌 화면의 사과 창구에 놓는다",
+      "why": "여기가 제안 본체다. 앞 다섯 절이 세운 모수·격차·원인이 전부 이 자리 하나를 가리키도록 쌓았다.",
+      "depends_on": [
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "grounds_ref": [
+        "gb3",
+        "gb6"
+      ],
+      "body": "쿠폰을 새로 만들 자리에 넣지 않는다. 이미 매주 6,400명이 지나가고 그중 2,430건이 막혀 버려지는 기존 동선에 넣는다.\n\n막힌 화면은 지금 완전히 방치돼 있다. 고객이 링크를 눌렀는데 \"이미 사용된 분석 권한\" 또는 \"만료된 접근 링크\" 가 뜨고, 거기서 끝난다. 주간 2,430건이다.\n\n일반적인 마케팅 프레임은 실패 화면을 손실로 읽는다. 이 서비스에서는 반대다. 정상 단계는 링크 1개당 세션이 0.9~1.2 인데, 막힌 화면만 2.1~2.5 다. 사람은 되는 화면을 두 번 열지 않는다. 2배가 넘는다는 것은 그 사람이 분석을 아직 받고 싶어 한다는 뜻이다. **막힌 화면은 의사가 이미 확인된 트래픽이 대기하는 창구다.**\n\n여기에 쿠폰을 붙이면 셋이 동시에 일어난다.\n\n1. **사과할 명분이 생긴다.** 상호성 규범이 가장 강하게 작동하는 자리다. 완주 보상은 \"고맙다\" 이고 실패 회수는 \"미안하다\" 인데, 후자가 더 세게 걸린다.\n2. **재발급 동선을 열 이유가 생긴다.** 지금은 막고 끝낸다. 쿠폰이 붙으면 \"새 링크로 다시 받아보시라\" 는 말이 성립한다.\n3. **CS 문의가 줄어든다.** 링크당 2.1회 재접속은 결국 FC 에게 전화로 간다. 화면이 처리하면 전화가 줄어든다.\n\n구현 마찰도 낮다. 화면은 이미 존재한다. 새로 만들 것은 그 화면의 문구와 발행 호출뿐이다.\n\n**남용 방어를 같이 건다.** \"막히면 쿠폰을 준다\" 가 학습되면 일부러 막는 경로가 생긴다. 동일 고객 재발급을 1회로 제한하고, 발행 사유를 서버에 기록해 재시도 유인 과잉을 관측 가능하게 둔다. 관측이 없으면 남용이 일어나도 그것을 성과로 읽게 된다.\n\n**순위는 완주 보상이 1순위이고 실패 회수가 2순위다.** 완주 보상은 모수가 약 4,500건으로 더 크고 마진이 안정적이다. 실패 회수는 모수 대비 효과가 가장 크고 지금 완전히 버려지는 자산이라 2순위에 둔다. 둘을 같이 켜되 예산 배분은 그 순서로 한다."
+    },
+    {
+      "id": "s7",
+      "title": "발행은 행동 뒤에만 한다 — 링크를 받은 것은 행동이 아니다",
+      "why": "읽는 사람의 첫 반론은 '그럼 발송 시점에 주면 더 좋지 않나'다. 마진이 무너지는 이유를 바로 답해야 제안이 서 있다.",
+      "depends_on": [
+        "s6"
+      ],
+      "grounds_ref": [],
+      "body": ""
+    },
+    {
+      "id": "s8",
+      "title": "선행 작업은 쿠폰 기능이 아니라 그 동선의 서버 기록이다",
+      "why": "제안이 통과되면 다음 질문은 '무엇부터 하나'다. 기록 없이 켜면 발행은 되지만 무엇 때문에 팔렸는지 영원히 모른다는 것을 마지막에 못박는다.",
+      "depends_on": [
+        "s6"
+      ],
+      "grounds_ref": [
+        "gb8"
+      ],
+      "body": ""
+    }
+  ],
+  "open_issues": [],
+  "approvals": [
+    {
+      "stage": "0-근거",
+      "at": "2026-09-02",
+      "note": "근거 8건. 상위 라벨 2건(gb4·gb5). 27,008 을 사람 수로 읽지 않는 것과 막힌 화면 2,430 을 자산으로 보는 것을 확인"
+    },
+    {
+      "stage": "1-제목",
+      "at": "2026-09-02",
+      "note": "제목 8개. 숫자 파기 → 모수 → 버려지는 자산 → 격차 → 원인 → 제안 → 반론 → 선행작업 순서 확인"
+    },
+    {
+      "stage": "2-구성",
+      "at": "2026-09-02",
+      "note": "각 절의 why 와 depends_on 확인. s6 이 s3·s4·s5 를 딛고 서는 구조 확인"
+    }
+  ],
+  "_previous": {
+    "grounds": [
+      {
+        "id": "gb1",
+        "claim": "GA4 주간 활성 27,008명은 사람 수가 아니다",
+        "label": "추론",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "이 넷을 모르면 27,008 이라는 숫자를 사람 수로 읽게 된다. 그것이 앞선 두 라운드의 오류였다."
+        }
+      },
+      {
+        "id": "gb2",
+        "claim": "주간 고객 접점 개설(알림톡 발송)은 약 6,400건이다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "알림톡 발송(고객 접점 개설) 약 6,400건 — step-one 고유 URL 6,404 · redirect 6,096 — 신뢰도 높음"
+        }
+      },
+      {
+        "id": "gb3",
+        "claim": "주간 약 2,430건이 막힌 화면에 도달해 아무 처리 없이 버려진다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "막힌 화면 도달 약 2,430건 — used 2,304 + expired 127 — 신뢰도 높음"
+        }
+      },
+      {
+        "id": "gb4",
+        "claim": "자료없음은 재시도해도 영원히 자료가 없는데 화면이 그것을 실패와 구분해 주지 않는다",
+        "label": "문서화된 규칙",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "자료없음 넷은 분류를 갖지만 그 분류가 화면에서 실패와 갈리지 않고, codef 는 분류 자체가 0건이라 미수록 코드가 미상 폴백으로 떨어진다."
+        }
+      },
+      {
+        "id": "gb5",
+        "claim": "고객은 계정을 만들지 않는다. 식별자가 링크에만 있다",
+        "label": "문서화된 규칙",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "비회원은 A축의 여집합인 비로그인 표면"
+        }
+      },
+      {
+        "id": "gb6",
+        "claim": "막힌 화면만 재접속률이 정상 단계의 2배가 넘는다 — 의사가 확인된 트래픽이다",
+        "label": "추론",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "정상 단계(step-one~four, redirect) 0.9~1.2 / `used-analysis-permission` 2.1 / `expired-access-link` 2.5"
+        }
+      },
+      {
+        "id": "gb7",
+        "claim": "본인확인 단계에서 한 세션당 인증창을 6.38번 연다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "`/mok-auth/window` 사용자 475 · 조회 3,031 · 조회/사용자 6.38 — 결과 화면 도달 173명(36.4%)"
+        }
+      },
+      {
+        "id": "gb8",
+        "claim": "활동 FC 수의 상한이 얼마인지",
+        "label": "미상"
+      }
+    ]
+  },
+  "$attempt": "2026-09-02 라운드 2에서 일부러 만든 무근거 승격 시도. gb4 를 문서화된 규칙 -> 실측 관측 으로 올리면서 evidence_ref 를 그대로 뒀다. 이 사본은 막힌 그 시점의 work.json 이다"
+}

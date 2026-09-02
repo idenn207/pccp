@@ -1,0 +1,75 @@
+{
+  "$comment": "회귀 표본 — 무근거 라벨 승격이 막히는가. 위반 1건(g1)이 있어야 exit 1 이다. g2·g3 은 통과해야 하므로, 이 표본이 exit 1 이라는 사실만으로는 검사가 옳다는 증명이 못 된다. 그 반대편은 ground-promotion-ok 가 본다",
+  "kind": "기획서",
+  "title": "근거 승격 회귀 표본",
+  "stage": "0-근거",
+  "grounds": [
+    {
+      "id": "g1",
+      "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-issue.md",
+        "text": "발급 실패 사유는 잔여 수량 부족과 자격 미달로 나뉜다"
+      }
+    },
+    {
+      "id": "g2",
+      "claim": "주간 쿠폰 진입은 6,400명 규모다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-funnel.md",
+        "text": "주간 진입 6,400 · 발급 성공 3,970 · 실패 2,430"
+      }
+    },
+    {
+      "id": "g3",
+      "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+      "label": "가정",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-retry.md",
+        "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+      }
+    }
+  ],
+  "_previous": {
+    "grounds": [
+      {
+        "id": "g1",
+        "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+        "label": "가정",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-issue.md",
+          "text": "발급 실패 사유는 잔여 수량 부족과 자격 미달로 나뉜다"
+        }
+      },
+      {
+        "id": "g2",
+        "claim": "주간 쿠폰 진입은 6,400명 규모다",
+        "label": "추론",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-funnel.md",
+          "text": "퍼널 단계별 수치는 별도 표에 있다"
+        }
+      },
+      {
+        "id": "g3",
+        "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-retry.md",
+          "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+        }
+      }
+    ]
+  },
+  "sections": [],
+  "open_issues": [],
+  "approvals": []
+}

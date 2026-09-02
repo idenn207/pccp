@@ -1,0 +1,75 @@
+{
+  "$comment": "거짓 양성 표본 — 위반이 하나도 없다. ground-promotion 은 '막는가' 를 보고 이 표본은 '안 막는가' 를 본다. 모든 승격을 막는 구현도 ground-promotion 에서는 exit 1 이라 통과해 버린다. 여기서 exit 1 이 나오면 과잉 차단이다",
+  "kind": "기획서",
+  "title": "근거 승격 거짓 양성 표본",
+  "stage": "0-근거",
+  "grounds": [
+    {
+      "id": "g1",
+      "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-123",
+        "text": "event_name=coupon_issue_fail 를 fail_reason 으로 나눠 2026-08 4주 합계, 식별 단위 user_pseudo_id, timezone Asia/Seoul"
+      }
+    },
+    {
+      "id": "g2",
+      "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+      "label": "가정",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-retry.md",
+        "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+      }
+    },
+    {
+      "id": "g3",
+      "claim": "주간 쿠폰 진입은 6,400명 규모다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": "docs/policy/coupon-funnel.md",
+        "text": "주간 진입 6,400 · 발급 성공 3,970 · 실패 2,430"
+      }
+    }
+  ],
+  "_previous": {
+    "grounds": [
+      {
+        "id": "g1",
+        "claim": "쿠폰 발급 실패의 절반은 잔여 수량 부족이다",
+        "label": "가정",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-issue.md",
+          "text": "발급 실패 사유는 잔여 수량 부족과 자격 미달로 나뉜다"
+        }
+      },
+      {
+        "id": "g2",
+        "claim": "실패한 사용자는 다음 주에 다시 시도한다",
+        "label": "보고된 진술",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-retry.md",
+          "text": "재시도 정책은 문서에 없다. 사용자 구술만 있다"
+        }
+      },
+      {
+        "id": "g3",
+        "claim": "주간 쿠폰 진입은 6,400명 규모다",
+        "label": "문서화된 규칙",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": "docs/policy/coupon-funnel.md",
+          "text": "주간 진입 6,400 · 발급 성공 3,970 · 실패 2,430"
+        }
+      }
+    ]
+  },
+  "sections": [],
+  "open_issues": [],
+  "approvals": []
+}
