@@ -107,7 +107,8 @@ We'll know we're right when **실제 기획 과제 1건에서 (a) 완성 단계 
 | 3 | 근거 승계 원장 | 라운드가 바뀌어도 앞 라운드의 근거와 지적이 살아 있어, 같은 지적이 두 번 나오지 않는다 | pending | — |
 | 4 | dogfood 채점 + 규칙 성장 관측 | 사람이 산출물을 점수로 평가할 수 있고, 실제 지적 1건이 규칙이 되어 다음 라운드에서 작동한다 | pending | — |
 
-> **Milestone 1 착수 조건: Q1 확정.** §Risks 가 "Milestone 1 착수 전에 확정" 이라고 적었고 Q1 은 열려 있다.
+> **Milestone 1 착수 조건: Q1 확정 — 충족됐다.** §Risks 가 "Milestone 1 착수 전에 확정" 이라고 적었고,
+> Q1 은 2026-09-02 fc-coupon 조건 A/B 로 닫혔다(§Open Questions Q1).
 > 이전에 세웠던 착수 전 prototype 계획은 **2026-09-01 폐기**했다 — 그 계획이 전제한 M1 Outcome 을
 > D1 이 바꿨기 때문이다(기록: [`.claude/archive/2026-09-01/`](../archive/2026-09-01/README.md)).
 > **어떤 prototype 의 완료도 Milestone 1 의 인수가 아니다** — 가짜 과제에는 핵심 주장이 없어 인용률을 셀 수 없다.
@@ -137,7 +138,7 @@ We'll know we're right when **실제 기획 과제 1건에서 (a) 완성 단계 
 | **설계·분석 붕괴** — 같은 모델을 병렬로 돌려도 구조 다양성이 안 나온다 | 높음 (실측) | 높음 | 2026-09-01 실측: 서로 다른 조직원리 6개를 준 설계가 전부 같은 4단 사다리로 수렴했고, 구조적으로 다른 안은 **다른 모델**(Codex) 하나에서만 나왔다. **축 8(다관점)은 프롬프트 프리즘이 아니라 판단 주체 교체로 구현한다** — 라운드당 다른 모델 1회 |
 
 ---
-*Status: DRAFT — requirements only. Implementation planning pending via /mccp:plan.*
+*Status: ACTIVE — M1 in-progress. Plan: `.claude/plans/pccp-v0-m1-ground-fc-coupon-ab.plan.md` (§Delivery Milestones 에 해시 결속). M2~M4 는 pending.*
 *개정 2026-09-01 (2차) — 자체 실측 2건 Evidence 편입 · 표본 1 명시 · GA4 measurement contract 선행 · 외부 부품 채용 판정 절 신설 · Q6·Q7 신설 · Hypothesis 술어 복구.*
 *개정 2026-09-01 — 근거: [`.claude/_meta/2026-09-01-pccp-external-parts-deep-survey.md`](../_meta/2026-09-01-pccp-external-parts-deep-survey.md) (외부 부품 검증 · 구조 후보 6안 심사 · Codex 독립 검토). 적용 항목 D1~D9.*
 *Co-created with user on 2026-08-31.*
