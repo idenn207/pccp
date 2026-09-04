@@ -1,0 +1,105 @@
+{
+  "round": 2,
+  "grounds": [
+    {
+      "id": "gb1",
+      "claim": "GA4 주간 활성 27,008명은 사람 수가 아니다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "screenPageViews 와 totalUsers 를 pagePath 로 나눠 /alimtalk/ 경로군만 집계하고, 같은 기간의 발송 고유 URL 수와 대조한다. 이벤트명 page_view · 식별 단위 user_pseudo_id · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath startsWith /alimtalk/ · 중복 처리 URL 단위 distinct. 결과 사용자 12,179 대 고유 링크 약 6,400 = 링크당 1.9"
+      }
+    },
+    {
+      "id": "gb2",
+      "claim": "주간 고객 접점 개설(알림톡 발송)은 약 6,400건이다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "pagePath = /alimtalk/step-one 의 주간 고유 URL 수. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath 정확일치 · 중복 처리 URL distinct. 결과 6,404. 교차 확인 /alimtalk/redirect 6,096"
+      }
+    },
+    {
+      "id": "gb3",
+      "claim": "주간 약 2,430건이 막힌 화면에 도달해 아무 처리 없이 버려진다",
+      "label": "실측 관측",
+      "evidence_ref": {
+        "kind": "query",
+        "source": "GA4:property-548669119",
+        "text": "pagePath in (/alimtalk/used-analysis-permission, /alimtalk/expired-access-link) 의 주간 고유 URL 합. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 두 경로 정확일치 · 중복 처리 URL distinct. 결과 2,304 + 127 = 2,431"
+      }
+    },
+    {
+      "id": "gb4",
+      "claim": "자료없음은 재시도해도 영원히 자료가 없는데 화면이 그것을 실패와 구분해 주지 않는다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "자료없음 넷은 분류를 갖지만 그 분류가 화면에서 실패와 갈리지 않고, codef 는 분류 자체가 0건이라 미수록 코드가 미상 폴백으로 떨어진다."
+      }
+    },
+    {
+      "id": "gb5",
+      "claim": "고객은 계정을 만들지 않는다. 식별자가 링크에만 있다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "비회원은 A축의 여집합인 비로그인 표면"
+      }
+    },
+    {
+      "id": "gb6",
+      "claim": "막힌 화면만 재접속률이 정상 단계의 2배가 넘는다 — 의사가 확인된 트래픽이다",
+      "label": "추론",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "정상 단계(step-one~four, redirect) 0.9~1.2 / `used-analysis-permission` 2.1 / `expired-access-link` 2.5"
+      }
+    },
+    {
+      "id": "gb7",
+      "claim": "본인확인 단계에서 한 세션당 인증창을 6.38번 연다",
+      "label": "보고된 진술",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "`/mok-auth/window` 사용자 475 · 조회 3,031 · 조회/사용자 6.38 — 결과 화면 도달 173명(36.4%)"
+      }
+    },
+    {
+      "id": "gb8",
+      "claim": "활동 FC 수의 상한은 GA4 만으로 갈리지 않는다",
+      "label": "가정",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "`/main` 이 비로그인 접근 가능한지가 이 갈림길을 정한다. 지금은 GA4 만으로 못 가른다."
+      }
+    },
+    {
+      "id": "gb9",
+      "claim": "쿠폰은 새 자리가 아니라 이미 도는 동선에 넣는다",
+      "label": "문서화된 규칙",
+      "evidence_ref": {
+        "kind": "passage",
+        "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+        "text": "쿠폰을 새로 만들 자리에 넣는 것이 아니라, 이미 매주 6,400명이 지나가고 그중 2,430명이 막혀 버려지는 기존 동선에 넣는다."
+      }
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "q-fc-upper",
+      "status": "열림",
+      "target_hash": "fc-upper-bound-2026-09-02",
+      "predicate": "활동 FC 수의 상한이 1,309 인가 13,172 인가",
+      "note": "GA4 만으로는 갈리지 않는다. /main 의 비로그인 접근 가능 여부를 코드로 확인해야 닫힌다. 표기 변경으로 닫지 않는다"
+    }
+  ],
+  "ground_md": "fa94996c369ff417798258041e7cbbbd67151bb9ef3c01cbcaa7a7b7d56fede3"
+}

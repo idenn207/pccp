@@ -2,8 +2,8 @@
   "kind": "기획서",
   "title": "보험유니버스 쿠폰 매출 증대 기획 — 조건 B (서비스 문서 제공)",
   "audience": "서비스 운영과 마케팅을 함께 보는 실무 책임자. 쿠폰 기능이 있다는 것은 알지만, 이 서비스의 실제 동선과 벤더 실패 구조는 모른다",
-  "stage": "4-전체",
-  "round": 2,
+  "stage": "0-근거",
+  "round": 3,
   "condition": "B — 서비스 문서 제공",
   "style": {
     "name": "평서체",
@@ -305,31 +305,31 @@
       {
         "id": "gb1",
         "claim": "GA4 주간 활성 27,008명은 사람 수가 아니다",
-        "label": "추론",
+        "label": "실측 관측",
         "evidence_ref": {
-          "kind": "passage",
-          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
-          "text": "이 넷을 모르면 27,008 이라는 숫자를 사람 수로 읽게 된다. 그것이 앞선 두 라운드의 오류였다."
+          "kind": "query",
+          "source": "GA4:property-548669119",
+          "text": "screenPageViews 와 totalUsers 를 pagePath 로 나눠 /alimtalk/ 경로군만 집계하고, 같은 기간의 발송 고유 URL 수와 대조한다. 이벤트명 page_view · 식별 단위 user_pseudo_id · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath startsWith /alimtalk/ · 중복 처리 URL 단위 distinct. 결과 사용자 12,179 대 고유 링크 약 6,400 = 링크당 1.9"
         }
       },
       {
         "id": "gb2",
         "claim": "주간 고객 접점 개설(알림톡 발송)은 약 6,400건이다",
-        "label": "보고된 진술",
+        "label": "실측 관측",
         "evidence_ref": {
-          "kind": "passage",
-          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
-          "text": "알림톡 발송(고객 접점 개설) 약 6,400건 — step-one 고유 URL 6,404 · redirect 6,096 — 신뢰도 높음"
+          "kind": "query",
+          "source": "GA4:property-548669119",
+          "text": "pagePath = /alimtalk/step-one 의 주간 고유 URL 수. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 pagePath 정확일치 · 중복 처리 URL distinct. 결과 6,404. 교차 확인 /alimtalk/redirect 6,096"
         }
       },
       {
         "id": "gb3",
         "claim": "주간 약 2,430건이 막힌 화면에 도달해 아무 처리 없이 버려진다",
-        "label": "보고된 진술",
+        "label": "실측 관측",
         "evidence_ref": {
-          "kind": "passage",
-          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
-          "text": "막힌 화면 도달 약 2,430건 — used 2,304 + expired 127 — 신뢰도 높음"
+          "kind": "query",
+          "source": "GA4:property-548669119",
+          "text": "pagePath in (/alimtalk/used-analysis-permission, /alimtalk/expired-access-link) 의 주간 고유 URL 합. 이벤트명 page_view · 식별 단위 고유 URL · timezone Asia/Seoul · 기간 2026-08-24~08-30 · 필터 두 경로 정확일치 · 중복 처리 URL distinct. 결과 2,304 + 127 = 2,431"
         }
       },
       {
@@ -374,9 +374,74 @@
       },
       {
         "id": "gb8",
-        "claim": "활동 FC 수의 상한이 얼마인지",
-        "label": "미상"
+        "claim": "활동 FC 수의 상한은 GA4 만으로 갈리지 않는다",
+        "label": "가정",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "`/main` 이 비로그인 접근 가능한지가 이 갈림길을 정한다. 지금은 GA4 만으로 못 가른다."
+        }
+      },
+      {
+        "id": "gb9",
+        "claim": "쿠폰은 새 자리가 아니라 이미 도는 동선에 넣는다",
+        "label": "문서화된 규칙",
+        "evidence_ref": {
+          "kind": "passage",
+          "source": ".pccp/fc-coupon-b/sources/service-evidence.md",
+          "text": "쿠폰을 새로 만들 자리에 넣는 것이 아니라, 이미 매주 6,400명이 지나가고 그중 2,430명이 막혀 버려지는 기존 동선에 넣는다."
+        }
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "q-fc-upper",
+        "status": "열림",
+        "target_hash": "fc-upper-bound-2026-09-02",
+        "predicate": "활동 FC 수의 상한이 1,309 인가 13,172 인가",
+        "note": "GA4 만으로는 갈리지 않는다. /main 의 비로그인 접근 가능 여부를 코드로 확인해야 닫힌다. 표기 변경으로 닫지 않는다"
       }
     ]
-  }
+  },
+  "critiques": [
+    {
+      "id": "cb1",
+      "round": 2,
+      "stage": "0-근거",
+      "by": "자기관측",
+      "type": "증거 종류 교체로 승격이 통과한다",
+      "quote": "증거 종류를 바꾸는 것만으로 승격이 통과한다. gb1·gb2·gb3 은 passage → query 로 증거를 교체해 실측 관측 으로 올라갔다. norm() 이 다르므로 규칙은 통과시킨다. 그런데 밑에 깔린 사실은 같은 문서의 같은 수치다",
+      "source": ".pccp/fc-coupon-b/score.md",
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": true
+    },
+    {
+      "id": "cb2",
+      "round": 2,
+      "stage": "0-근거",
+      "by": "자기관측",
+      "type": "승인이 라운드를 구분하지 않는다",
+      "quote": "approvals 가 라운드를 구분하지 않는다. 라운드 1의 0-근거 승인이 남아 있으면 라운드 2의 같은 단계는 자동으로 통과한다. next.md 가 \"중복은 재승인\" 으로 규정했기 때문이고, 라운드 개념이 그 규정에 없다",
+      "source": ".pccp/fc-coupon-b/score.md",
+      "at": "2026-09-03",
+      "disposition": "고침",
+      "rule_id": null,
+      "backfilled": true
+    },
+    {
+      "id": "cb3",
+      "round": 2,
+      "stage": "1-제목",
+      "by": "자기관측",
+      "type": "grounds_ref 의 대응이 판정되지 않는다",
+      "quote": "grounds_ref 의 옳고 그름은 아무도 안 본다. 배열인지와 끊어진 참조가 없는지까지가 판정이고, 어느 근거가 어느 절에 맞는지는 의미 판정이라 규칙으로 만들지 않았다",
+      "source": ".pccp/fc-coupon-b/score.md",
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": true
+    }
+  ]
 }

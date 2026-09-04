@@ -1002,3 +1002,10 @@ security·invariant 가 통과했다. 남은 넷은 전부 MEDIUM 이하이고, 
 ### Security Reviewer
 
 > security-reviewer unavailable, skipped (auto-fallback): 이 세션의 운영 지시가 사용자 요청 없는 Agent 도구 호출을 금지한다 (`Do not call the AgentTool unless the user requested it`).
+
+## Milestone Closure Provenance
+- Milestone : 2-proxy-approval-binding
+- Verdict   : done
+- Closure   : `.claude/milestone-closures/2-proxy-approval-binding.md`
+- sha256    : sha256:2c5e0cc6418d0f1eeb9d41584f736cfc19c0b956637dd5da3874799ebe544178
+- Stamped at: 2026-09-03T01:32:14Z

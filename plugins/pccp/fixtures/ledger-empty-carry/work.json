@@ -1,0 +1,21 @@
+{
+  "$comment": "빈 승계 표본 — relabel-across-round 와 내용이 같고 _previous.open_issues 만 [] 다. 키가 있으므로 키 존재 검사는 통과하지만 prevById 는 여전히 비어, 승계를 아예 안 한 것과 결과가 같다(CLOSED-BY-RELABEL 이 0건을 보고한다). assertLedgerSane 의 두 번째 가지가 이것을 문다. 기대: --stage 발행 = exit 2 (강제가 죽인다). 이 가지가 없으면 exit 0 이 나온다 — 표기 변경이 그대로 통과한다",
+  "kind": "기획서",
+  "title": "빈 승계 표본",
+  "stage": "발행",
+  "round": 2,
+  "grounds": [],
+  "sections": [],
+  "approvals": [],
+  "critiques": [],
+  "open_issues": [
+    {
+      "id": "q1",
+      "status": "닫힘",
+      "target_hash": "t-abc",
+      "predicate": "상한이 A인가 B인가",
+      "closure": { "kind": "해소", "evidence": "라벨을 바꿔 적었다" }
+    }
+  ],
+  "_previous": { "open_issues": [] }
+}

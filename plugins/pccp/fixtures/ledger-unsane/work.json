@@ -1,0 +1,15 @@
+{
+  "$comment": "원장 무결성 표본 — assertLedgerSane 의 배치를 종료 코드로 가른다. 라운드 전환이 있었고(_previous 존재) open_issues 가 비어 있지 않은데 _previous.open_issues 가 없다. approvals 를 비워 두는 것이 판별의 핵심이다: 원래 판정이 missing(exit 3)이므로 3 과 2 의 차이가 곧 배치의 차이다. --check-approval = 2 (강제가 main() 에 있다) / 3 이면 강제가 lint() 안에 있다. --critiques = 0 (강제보다 앞이다)",
+  "kind": "기획서",
+  "title": "원장 무결성 표본",
+  "stage": "0-근거",
+  "round": 2,
+  "grounds": [],
+  "sections": [],
+  "critiques": [],
+  "approvals": [],
+  "open_issues": [
+    { "id": "q1", "status": "열림", "target_hash": "t-abc", "predicate": "아직 안 닫혔다" }
+  ],
+  "_previous": { "grounds": [] }
+}

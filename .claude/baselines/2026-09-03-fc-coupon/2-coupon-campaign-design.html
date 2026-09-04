@@ -1,0 +1,898 @@
+<!doctype html><html><head><!-- frame-runtime --><script>window.__FRAME_PREAMBLE={"v":1,"capabilities":{"artifact":"artifact.C12lZ9DL.js","assets":"assets.8Gk803W0.js","comments":"comments.vw5vQdGA.js","db":"db.h-3sndFg.js","downloads":"downloads.Cqv48mdo.js","embed":"embed.eqL6deQM.js","endpoints":"endpoints.CfzSv5nM.js","mcp":"mcp.Bvma3qD7.js","network":"network.B5UA9Su4.js","permissions":"permissions.BNySkLV5.js","room":"room.VSdFwTE9.js","sample":"sample.BW2Uysoh.js","self":"artifact.C12lZ9DL.js","user":"user.BpKav-Rf.js"},"transforms":"_transforms.DSB5x63f.js","comments":"_comments.lsIZQbAK.js","translate":"_translate.5HCW4BJh.js"}</script><script>(function(){"use strict";var te=["light","dark","system"],re=/^[A-Za-z0-9_-]{1,64}$/,$=/^[a-zA-Z_:][a-zA-Z0-9_:.-]{0,127}$/,ne=new Set(["class","hidden","value","checked","style","title","alt","placeholder","lang","dir","role","tabindex","disabled","readonly","contenteditable","open","colspan","rowspan"]);function oe(e){const t=e.toLowerCase();return t.startsWith("data-")||t.startsWith("aria-")||ne.has(t)}var Be="http://www.w3.org/1999/xhtml",se="http://www.w3.org/2000/svg",ae=new Set(["script","style","iframe","noscript","noframes","noembed","xmp","plaintext","template","title","textarea","object","embed"]),ie=new Set(["script","style"]);function ce(e){const t=e.localName.toLowerCase();return e.namespaceURI==="http://www.w3.org/1999/xhtml"?!ae.has(t):e.namespaceURI===se?!ie.has(t):!1}function M(e,t){return e===t||(e===160||e===32)&&(t===160||t===32)}function le(e,t){const r=e.length,n=t.length;let s=0;for(;s<r&&s<n&&M(e.charCodeAt(s),t.charCodeAt(s));)s++;let o=0;for(;o<r-s&&o<n-s&&M(e.charCodeAt(r-1-o),t.charCodeAt(n-1-o));)o++;return{p:s,s:o}}function ue(e,t){const r=e.firstChild;if(e.childNodes.length!==1||r===null||r.nodeType!==Node.TEXT_NODE){e.textContent=t;return}const n=r.data,s=n.length,o=t.length,{p:i,s:c}=le(n,t);i===s&&c===0&&s===o||r.replaceData(i,s-i-c,t.slice(i,o-c));const h=r.data,p=e.ownerDocument.getSelection?.()??null,w=p!==null&&p.rangeCount>0&&(p.anchorNode===r||p.focusNode===r)?{anchor:p.anchorNode,anchorOffset:p.anchorOffset,focus:p.focusNode,focusOffset:p.focusOffset}:null;let m=-1,g=-1;for(let f=0;f<h.length&&f<t.length;f++){const v=h.charCodeAt(f),b=t.charCodeAt(f);v!==b&&M(v,b)&&(m<0&&(m=f),g=f)}const a=m>=0;if(a&&r.replaceData(m,g-m+1,t.slice(m,g+1)),a&&w!==null&&w.anchor!==null&&w.focus!==null)try{p.setBaseAndExtent(w.anchor,w.anchorOffset,w.focus,w.focusOffset)}catch{}}var fe=new Set(["html","head","body","frameset"]);function de(e){return e.namespaceURI==="http://www.w3.org/1999/xhtml"&&fe.has(e.localName)}function pe(e){if(e===null||typeof e!="object")return!1;const t=e;if(typeof t.target!="string"||!re.test(t.target)||t.text!==void 0&&typeof t.text!="string")return!1;if(t.attrsSet!==void 0){if(t.attrsSet===null||typeof t.attrsSet!="object")return!1;for(const[r,n]of Object.entries(t.attrsSet))if(!$.test(r)||typeof n!="string")return!1}if(t.attrsRemoved!==void 0){if(!Array.isArray(t.attrsRemoved))return!1;for(const r of t.attrsRemoved)if(typeof r!="string"||!$.test(r))return!1}return!0}function me(e,t){if(e===null||typeof e!="object")return!1;const{seq:r,elements:n}=e;if(typeof r!="number"||!Number.isSafeInteger(r)||!Array.isArray(n)||n.length===0||n.length>64)return!1;for(let s=0;s<n.length;s++)if(!t(n[s]))return!1;return!0}function he(e){return e===null||typeof e!="object"?!1:me(e.__frame_patch,pe)}function _e(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_init;return t!==null&&typeof t=="object"}function ve(e){return e!==null&&typeof e=="object"&&e.__frame_size_poke===!0}function ye(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_theme;if(t===null||typeof t!="object")return!1;const r=t.theme;return typeof r=="string"&&te.includes(r)}var A=/^[\w.-]+\.js$/;function we(e,t,r){return r?"inert":typeof t=="string"&&A.test(t)?e?[t]:"inert":e?"inert":"framed"}function ge(){return{post(e,t){parent.postMessage(e,t)},on(e){const t=r=>{r.source===parent&&e(r.data,r.origin,r.isTrusted)};return addEventListener("message",t),()=>removeEventListener("message",t)}}}function be(){return{post:()=>{},on:()=>()=>{}}}var j="__frame_scroll",Ee=150,Ae=310,Se=160,Te=3e4;function ke(){let e=0,t=!1,r=!1,n=!1,s=0,o=null;const i=l=>{try{sessionStorage.setItem(j,JSON.stringify({y:l}))}catch{}},c=()=>{if(clearTimeout(e),o===null)return;const l=o;o=null,i(l)},h=()=>{if(t){t=!1;return}r=!0,o=scrollY,clearTimeout(e),e=setTimeout(c,Ee)};try{addEventListener("scroll",h,{passive:!0}),addEventListener("pagehide",c)}catch{}const p=()=>{let l;try{l=sessionStorage.getItem(j)}catch{return null}if(l===null)return null;let _;try{_=JSON.parse(l)}catch{_=null}const d=_?.y;if(!(typeof d=="number"&&Number.isFinite(d)&&d>=0)){try{sessionStorage.removeItem(j)}catch{}return null}return d};let w=!1;const m=l=>{try{const _=scrollY;scrollTo({top:l,left:0,behavior:"instant"}),s=l,n=!0,clearTimeout(e),o=null,i(l);const d=scrollY;d!==_&&(t=!0),d!==l&&!w&&(w=!0,addEventListener("load",()=>{try{if(scrollY===d){const T=p();m(T!==null?T:s)}}catch{}},{once:!0}))}catch{}},g=()=>{try{return!!location.hash}catch{return!0}};let a=!1;const f=()=>{try{if(a||innerWidth>Ae||innerHeight>Se)return;a=!0;const l=Date.now(),_=()=>{try{removeEventListener("resize",_)}catch{}if(Date.now()-l>Te||r||g())return;const d=p();m(d!==null?d:s)};addEventListener("resize",_)}catch{}};let v=!1,b=!1;return{restore(){if(v||(v=!0,g()))return;const l=p();l!==null&&(m(l),f())},promoted(){if(b||(b=!0,g()))return;const l=p();l!==null?(m(l),f()):n&&m(s)}}}function Re(e,t,r,n){let s=null;try{s=window.trustedTypes?.createPolicy("frame-runtime",{createScriptURL:h=>h})??null}catch{}const o=window.Worker,i=o?.prototype,c=Object.freeze({Worker:o,workerOn:i?.addEventListener,workerPost:i?.postMessage,workerTerminate:i?.terminate,fetch:window.fetch.bind(window),preventDefault:Event.prototype.preventDefault,policy:s,origins:t});r(e).then(h=>h?.bootTopLevel?h.bootTopLevel(c,n):n.settle()).catch(()=>n.settle())}var De="modulepreload",Ie=function(e){return"/"+e},Ue={},Le=function(t,r,n){let s=Promise.resolve();function o(i){const c=new Event("vite:preloadError",{cancelable:!0});if(c.payload=i,window.dispatchEvent(c),!c.defaultPrevented)throw i}return s.then(i=>{for(const c of i||[])c.status==="rejected"&&o(c.reason);return t().catch(o)})},Oe=window===top,q=Object.getOwnPropertyDescriptor(window,"claude"),k=we(Oe,window.__FRAME_PREAMBLE?.topLevel,q?.writable===!1),N=typeof k=="object"&&k[0],y=N?be():ge();(function(){const e=Object.defineProperty,t=globalThis,r=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let n=0;for(let s=0;s<r.length;s++){const o=r[s];try{e(t,o,{value:void 0,writable:!1,configurable:!1})}catch{try{delete t[o]}catch{}try{e(t,o,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof t[o]=="function"&&n++}if(n&&k==="framed")try{y.post({__frame_rtc_lockdown_failed:n},"*")}catch{}})();var Pe=1e4,Y=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]);function X(e){for(const t of Y)if(t.endsWith(":*"))try{const r=new URL(e);if(`${r.protocol}//${r.hostname}:*`===t)return!0}catch{}else if(e===t)return!0;return!1}var R=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),B=window.__FRAME_PREAMBLE?.transforms,D=window.__FRAME_PREAMBLE?.comments,I=window.__FRAME_PREAMBLE?.translate;function S(e){return Le(()=>import("/_runtime/"+e),void 0)}function G(e,t){return{contract:e.contract,changes:new Set(e.changes??[]),flags:new Set(e.flags??[]),capabilities:e.capabilities??{},capBudgets:e.capBudgets??{},transforms:new Map,shellOrigin:t,mount:x,hooks:O,pipe:()=>({wrap:(r,n)=>(...s)=>{try{return n(...s)}catch(o){return Promise.reject(o)}}})}}var L=null,E=null;function V(e,t,r){try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var U=!1,O={editBefore:null,edit:null};function Ce(e,t,r=!1){const n=[];let s;if(r)try{O.editBefore?.(e)}catch{}for(const o of e.elements){const i=document.querySelector(`[data-id="${o.target}"]`);if(!i){s=o.target;break}if([...Object.keys(o.attrsSet??{}),...o.attrsRemoved??[]].some(c=>!oe(c))){s=o.target;break}if(o.text!==void 0&&(!ce(i)||de(i))){s=o.target;break}for(const[c,h]of Object.entries(o.attrsSet??{}))if(!J(i,c)){try{i.setAttribute(c,h)}catch{}Z(i,c,h)}for(const c of o.attrsRemoved??[])J(i,c)||(i.removeAttribute(c),Z(i,c,null));typeof o.text=="string"&&ue(i,o.text),n.push(o.target)}if(r)try{O.edit?.(e.seq,n,s)}catch{}if(s!==void 0){y.post({__frame_patch_miss:{seq:e.seq}},t);return}try{document.dispatchEvent(new CustomEvent("claude:edit",{detail:{seq:e.seq,targets:n}}))}catch{}}function Z(e,t,r){if(!(e instanceof HTMLInputElement))return;const n=t.toLowerCase();n==="checked"?e.checked=r!==null:n==="value"&&e.type!=="file"&&(e.value=r??"")}function J(e,t){const r=t.toLowerCase(),n=e;return r==="data-id"||(r==="value"||r==="checked")&&(n.__artifactSecret===!0||/^(password|hidden|file)$/.test(n.type??"")||/(^|\s)(cc-|one-time-code|current-password|new-password)/i.test(`${e.getAttribute("autocomplete")??""} ${n.autocomplete??""}`))}function Q(e){const t=document.documentElement;e==="light"||e==="dark"?(t.dataset.theme=e,t.style.colorScheme=e,U=!0):U&&(delete t.dataset.theme,t.style.colorScheme="",U=!1)}var P=new Map;function Me(){let e;const t={u:new Promise(r=>{e=r}),r:r=>{t.done=!0,e(r)},done:!1,nulled:!1};return t}function F(){for(const e of P.values())e.done||(e.nulled=!0,e.r(null))}var je=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),x=(e,t)=>{const r=P.get(e);if(!r||r.done){r?.nulled&&E&&y.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:e}},E);return}const n=typeof t=="function"?Object.setPrototypeOf(t,je):Object.assign(Object.create(null),t);typeof n.then=="function"&&delete n.then,r.r(Object.freeze(n))};function ee(){const e=q?.value??{};V(window,"claude",e);for(const t of Object.keys(R)){if(e[t]!==void 0){V(e,t,e[t]);continue}P.set(t,Me())}if(e.use===void 0){const t=r=>{if(typeof r!="string"||!Object.hasOwn(R,r))return Promise.resolve(null);const n=P.get(r);return n?n.u:Promise.resolve(e[r]??null)};try{Object.defineProperty(e,"use",{value:t,writable:!0,configurable:!0,enumerable:!1})}catch{}}}if(k==="framed"){const e=B&&A.test(B)?S(B).catch(()=>{}):Promise.resolve(void 0),t=a=>{if(a.type==="auxclick"&&a.button!==1)return;const f=a.target,v=f&&f.closest?f.closest("a[href],area[href]"):null;if(!v)return;const b=v.getAttribute("href");if(!b)return;let l;try{l=new URL(b,document.baseURI)}catch{return}if((l.protocol==="http:"||l.protocol==="https:")&&l.origin!==location.origin){a.preventDefault();const _=(v.getAttribute("target")??"").toLowerCase(),d=a.type==="auxclick"||a.metaKey||a.ctrlKey||a.shiftKey||a.altKey||!["","_self","_top","_parent"].includes(_);y.post({__frame_nav:!0,url:l.href,newTab:d},"*")}};addEventListener("click",t,!0),addEventListener("auxclick",t,!0);const r={},n=a=>{a.isTrusted&&(r.pointer=!0)},s=a=>{a.isTrusted&&(r.click=!0)};addEventListener("pointermove",n,{capture:!0,passive:!0}),addEventListener("click",s,{capture:!0,passive:!0}),e.then(a=>{a?.wireNav&&(a.wireNav(),removeEventListener("click",t,!0),removeEventListener("auxclick",t,!0),removeEventListener("pointermove",n,!0),removeEventListener("click",s,!0),a.wireEngagement?.(r))});let o=null;try{o=ke()}catch{}ee();let i=null,c=null,h=0;const p=y.on((a,f)=>{X(f)&&_e(a)&&(i=a.__frame_init,E=f,p(),clearTimeout(h),c?.())});y.post({__frame_connect:!0},"*");const w=new Promise(a=>{c=a,h=setTimeout(()=>{p(),a()},Pe)}),m=document.readyState==="loading"?new Promise(a=>document.addEventListener("DOMContentLoaded",()=>a(),{once:!0})):Promise.resolve();m.then(()=>{try{o?.restore()}catch{}});const g={cb:null};y.on((a,f)=>{if(X(f)&&ve(a)){try{o?.promoted()}catch{}g.cb?.()}}),w.then(async()=>{if(!i||!E){F();return}Q(i.theme);const a=E;let f=!1,v=!1;y.on((u,z,C)=>{if(z!==a)return;ye(u)&&Q(u.__frame_theme.theme),he(u)&&Ce(u.__frame_patch,a,C);const H=u?.__fc_mode;H&&typeof H=="object"&&!f&&D&&A.test(D)&&(f=!0,S(D).then(K=>K.install?.(a,H.on===!0)).catch(()=>{}));const W=u?.__ft_cmd;W&&typeof W=="object"&&!v&&I&&A.test(I)&&(v=!0,S(I).then(K=>K.install?.(a,W)).catch(()=>{}))});const b=Object.keys(i.capabilities??{}).filter(u=>Object.hasOwn(R,u)).map(u=>[u,R[u]]).filter(u=>typeof u[1]=="string"&&A.test(u[1])),l=await Promise.allSettled(b.map(([,u])=>S(u))),_=await e,d=E;if(_?.buildBoot||y.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},d),_?.buildBoot)try{L=_.buildBoot(i,_.TRANSFORMS??{},{shellOrigin:d,mount:x,hooks:O},u=>y.post({__frame_cap_telemetry:u},d))}catch{y.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},d),L=G(i,d)}else L=G(i,d);const T=u=>y.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:u}},d),Ne=L;l.forEach((u,z)=>{const C=b[z][0];if(u.status!=="fulfilled"){T(C);return}try{u.value?.install?.(Ne)}catch{T(C)}}),F(),await m,y.post({__frame_ready:!0},E),e.then(u=>u?.installSizeReporter?.(d,g))})}else N&&(ee(),Re(N,Y,S,{settle:F,mount:x}))})();</script><!-- /frame-runtime --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>쿠폰 캠페인 설계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1A2422; --ink-2:#4E5C59; --ink-3:#7C8A87;
+  --ground:#F4F6F5; --surface:#FFFFFF; --surface-2:#EBEFEE;
+  --line:#DCE2E0; --line-2:#C2CBC8;
+  --accent:#1F6F63; --accent-soft:#E7F0EE;
+  --brass:#8A6A22; --brass-soft:#F3EEE1;
+  --ok:#2F7A5C; --warn:#A8781F; --stop:#A94436;
+  --radius:5px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;overflow:hidden;
+}
+h1,h2,h3{font-family:"Gothic A1","Malgun Gothic",system-ui,sans-serif;text-wrap:balance;margin:0}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 덱 ---------- */
+.deck{height:100svh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.slide{
+  min-height:100svh;scroll-snap-align:start;
+  display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.6vh,18px);
+  padding:clamp(22px,4vh,40px) clamp(20px,4.4vw,64px) clamp(30px,5vh,50px);
+  max-width:1240px;margin:0 auto;width:100%;
+}
+.shead{display:flex;flex-direction:column;gap:5px;max-width:78ch}
+.krow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;padding:2px 8px;border-radius:100px;background:var(--accent);color:#fff}
+.tag.warn{background:var(--warn)} .tag.stop{background:var(--stop)} .tag.mute{background:var(--ink-3)}
+.slide h2{font-size:clamp(21px,2.9vw,31px);font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.lede{color:var(--ink-2);font-size:clamp(13px,1.2vw,14.5px);max-width:72ch;margin:0}
+.note{font-size:12px;color:var(--ink-3);margin:0;max-width:76ch}
+.note b{color:var(--ink-2)}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:9px 13px;border-radius:0 var(--radius) var(--radius) 0;font-size:12.8px;max-width:78ch;line-height:1.55}
+.callout.warn{border-left-color:var(--warn);background:var(--brass-soft)}
+.callout.stop{border-left-color:var(--stop);background:#FBEFEC}
+.callout b{font-weight:600}
+
+.stage{display:grid;gap:clamp(12px,1.8vw,22px);align-items:start;grid-template-columns:minmax(0,1fr)}
+.stage.split{grid-template-columns:minmax(0,1fr) minmax(0,300px)}
+.stage.wide{grid-template-columns:minmax(0,1fr) minmax(0,410px)}
+@media (max-width:940px){.stage.split,.stage.wide{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.side h3{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.03em;color:var(--ink-3);font-weight:500}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12.3px;margin:0}
+.kv dt{color:var(--ink-3);white-space:nowrap}
+.kv dd{margin:0;color:var(--ink-2)}
+.kv dd b{color:var(--ink);font-weight:600}
+
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10px;padding:1px 6px;border-radius:100px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.stop{color:var(--stop)}
+.pill.mute{color:var(--ink-3)} .pill.acc{color:var(--accent)}
+
+/* 표 */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:12.3px;min-width:440px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--surface-2);font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.05em;color:var(--ink-2);font-weight:500;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td code{font-size:11px;background:var(--surface-2);padding:1px 4px;border-radius:2px;white-space:nowrap}
+.cls tbody td:first-child{background:var(--surface-2);border-right:2px solid var(--line-2);font-weight:600;color:var(--ink);white-space:nowrap}
+.cls thead th:first-child{border-right:2px solid var(--line-2)}
+
+/* 표지 */
+.cover h1{font-size:clamp(28px,4.8vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1.12;max-width:22ch}
+.cover .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.cover .sub{color:var(--ink-2);font-size:clamp(13.5px,1.4vw,16px);max-width:60ch;margin:0}
+.covergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:9px}
+.cg{border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:0 0 var(--radius) var(--radius);background:var(--surface);padding:10px 12px}
+.cg.a{border-top-color:var(--accent)}
+.cg .code{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-3);letter-spacing:.06em}
+.cg .nm{font-size:13.5px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.cg .ds{font-size:11.5px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+
+/* 관계도 */
+.rel{display:flex;flex-direction:column;gap:5px}
+.rel-root{background:var(--accent);color:#fff;border-radius:var(--radius);padding:10px 13px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rel-root .t{font-family:"Gothic A1",sans-serif;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.rel-root .s{font-size:11.8px;color:#CFE3DF}
+.rel-kids{display:flex;flex-direction:column;gap:4px;padding-left:15px;position:relative}
+.rel-kids::before{content:"";position:absolute;left:6px;top:-5px;bottom:14px;width:1px;background:var(--line-2)}
+.kid{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:7px 12px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:2px 11px;align-items:baseline}
+.kid::before{content:"";position:absolute;left:-9px;top:16px;width:9px;height:1px;background:var(--line-2)}
+.kid .h{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+.kid .c{font-size:11px;color:var(--accent);font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.kid .d{font-size:12px;color:var(--ink-2);grid-column:1/-1;line-height:1.45}
+@media (min-width:640px){.kid .d{grid-column:2}}
+.rel-kids > .kid:last-child::after{content:"";position:absolute;left:-10px;top:17px;bottom:-8px;width:3px;background:var(--ground)}
+.rel-kids .rel-kids{padding-left:20px;margin-top:4px}
+.kid.nest{border-left:3px solid var(--accent)}
+
+/* 화면 카드 */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px}
+.sc{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:0 0 var(--radius) var(--radius);padding:9px 11px}
+.sc.a{border-top-color:var(--accent)} .sc.b{border-top-color:var(--brass)}
+.sc .nm{font-size:12.8px;font-weight:700;letter-spacing:-.01em}
+.sc .pt{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--accent);margin-top:2px;word-break:break-all}
+.sc .ds{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.4}
+
+/* 잠금 규칙 */
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.lk{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px}
+.lk .bdg{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9.5px;padding:1px 7px;border-radius:100px;border:1px solid currentColor;margin-bottom:6px}
+.lk.l1 .bdg{color:var(--stop)} .lk.l2 .bdg{color:var(--brass)}
+.lk.l3 .bdg{color:var(--warn)} .lk.l4 .bdg{color:var(--ok)}
+.lk ul{margin:0;padding-left:15px;font-size:11.8px;color:var(--ink);line-height:1.6}
+.lk li::marker{color:var(--line-2)}
+.lk .why{font-size:11px;color:var(--ink-3);margin-top:6px;line-height:1.4}
+
+/* 응답 4갈래 */
+.fan{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:7px}
+.fnode{border:1px solid var(--line);border-left-width:3px;border-radius:var(--radius);padding:7px 10px;background:var(--surface)}
+.fnode .h{font-family:"IBM Plex Mono",monospace;font-size:10.8px;font-weight:500;color:var(--ink-2)}
+.fnode .d{font-size:11.5px;margin-top:2px;line-height:1.4}
+.fnode .d b{font-family:"IBM Plex Mono",monospace;font-size:11px}
+.fnode.i{border-left-color:var(--ok)} .fnode.u{border-left-color:var(--warn)}
+.fnode.f{border-left-color:var(--stop)} .fnode.a{border-left-color:var(--accent)}
+
+/* 3자 금액 흐름 */
+.money{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:5px;align-items:stretch}
+@media (max-width:880px){.money{grid-template-columns:minmax(0,1fr)}.marrow{flex-direction:row;padding:2px 0}}
+.mnode{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:0 0 var(--radius) var(--radius);padding:10px 13px;display:flex;flex-direction:column;gap:1px}
+.mnode.mid{border-top-color:var(--accent);background:var(--accent-soft)}
+.mnode .who{font-size:13.5px;font-weight:700;letter-spacing:-.015em}
+.mnode .act{font-size:11.5px;color:var(--ink-3);line-height:1.4}
+.mnode .amt{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;letter-spacing:-.03em;margin-top:7px;font-variant-numeric:tabular-nums;line-height:1.1}
+.mnode.mid .amt{color:var(--accent)}
+.mnode .lb{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-3);letter-spacing:.08em;margin-top:2px}
+.marrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--line-2);font-size:24px;line-height:.8;padding:0 6px}
+.marrow span{font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.owner{font-size:12px;color:var(--ink-3);margin-bottom:5px}
+.owner b{color:var(--accent);font-weight:600}
+
+/* 타임라인 */
+.tl{display:flex;flex-direction:column;gap:0;font-size:12px}
+.tl .r{display:grid;grid-template-columns:74px 12px minmax(0,1fr);gap:10px;align-items:start;padding:5px 0}
+.tl .t{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-3);padding-top:2px;white-space:nowrap}
+.tl .m{position:relative;display:flex;justify-content:center}
+.tl .m::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line-2);margin-top:6px}
+.tl .r:not(:last-child) .m::after{content:"";position:absolute;top:14px;bottom:-12px;width:1px;background:var(--line)}
+.tl .r.on .m::before{background:var(--accent)}
+.tl .r.warn .m::before{background:var(--warn)}
+.tl .r.stop .m::before{background:var(--stop)}
+.tl .b{line-height:1.45}
+.tl .b b{font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+.tl .b span{color:var(--ink-3);font-size:11.5px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px}
+.panel > .pt{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+
+footer{font-size:11px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}
+
+/* 레일 */
+.rail{position:fixed;right:13px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:20}
+.rail a{width:8px;height:8px;border-radius:50%;background:var(--line-2);display:block;text-decoration:none;transition:background .18s,transform .18s}
+.rail a:hover{background:var(--ink-3)}
+.rail a.act{background:var(--accent);transform:scale(1.5)}
+.counter{position:fixed;right:13px;bottom:13px;z-index:20;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-3);background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:3px 10px}
+.hint{position:fixed;left:13px;bottom:13px;z-index:20;font-size:10.5px;color:var(--ink-3)}
+@media (max-width:760px){.rail,.hint{display:none}}
+@media (prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}*{transition:none!important}}
+
+/* =====================================================================
+   관리자 콘솔 재현 — s-admin.insuniverse.com 실측 (2026-09-02, 로그인 세션 CDP 계측)
+   실측 기준: 본문 15px / 버튼 16px·높이 38px / 표 padding 12px / 사이드바 250px.
+   .adm 의 font-size 가 실측 15px 자리다. 아래는 전부 그에 대한 em 비율이라 배율만 바꾸면 비율이 유지된다.
+   색: 사이드바 #2a2e3f · 활성 rgb(68 89 126 / 80%) · 현재 #3c69dd · 표머리 #fcfcfc/#2a2e3f
+       본문셀 #555 · 콘텐츠 바닥 #f4f6f9 · primary #007bff · dark #343a40 · 테두리 #ced4da
+   실제 제품 화면이라 문서 토큰으로 색을 바꾸지 않는다.
+   ===================================================================== */
+.adm{
+  font-size:9.4px;
+  font-family:"Noto Sans KR","Apple SD Gothic Neo",Roboto,"Malgun Gothic",sans-serif;
+  color:#212529;background:#fff;border:1px solid #dee2e6;border-radius:.4em;
+  box-shadow:0 0 1px rgba(0,0,0,.125),0 1px 3px rgba(0,0,0,.2);
+  overflow:hidden;line-height:1.6;letter-spacing:-.02em;width:100%;
+}
+.adm.lg{font-size:10.6px}
+.adm .ic{width:1.35em;height:1.35em;flex:none;stroke-width:1.7}
+.adm-top{height:3.73em;display:flex;align-items:center;gap:.9em;padding:0 1.2em;border-bottom:1px solid #dee2e6;background:#fff;flex:none}
+.adm-top .burger{font-size:1.2em;color:#212529;line-height:1}
+.adm-top .tools{margin-left:auto;display:flex;align-items:center;gap:1.5em;color:#343a40}
+.adm-top .tools .ic{width:1.5em;height:1.5em}
+.adm-body{display:grid;grid-template-columns:16.6em minmax(0,1fr)}
+@media (max-width:760px){.adm-body{grid-template-columns:minmax(0,1fr)}.adm-side{display:none}}
+.adm-side{background:#2a2e3f;padding-bottom:1.4em}
+.adm-brand{height:3.73em;display:flex;align-items:center;justify-content:center;gap:.5em;background:#fff;font-weight:700;font-size:1.1em;color:#2a2e3f;letter-spacing:-.05em}
+.adm-brand .mk{width:1.6em;height:1.6em;color:#6f51ea}
+.adm-side .hd{padding:1.4em 1.05em .45em;font-size:.86em;color:rgba(255,255,255,.4)}
+.adm-side .hd.sep{margin-top:.9em;border-top:1px solid rgba(255,255,255,.06)}
+.adm-nav{display:flex;align-items:center;gap:.65em;padding:.53em .7em;color:rgba(255,255,255,.8);text-decoration:none;margin-bottom:.15em}
+.adm-nav .ic{opacity:.75}
+.adm-nav .caret{margin-left:auto;opacity:.5;font-size:1.05em;line-height:1}
+.adm-nav.on{background:rgb(68 89 126 / 80%);color:#fff}
+.adm-nav.on .ic{opacity:1}
+.adm-sub{padding-left:2.65em}
+.adm-nav.cur{background:#3c69dd;color:#fff}
+
+.adm-main{padding:1.05em 1.2em 1.4em;min-width:0;background:#f4f6f9;position:relative}
+.adm-crumb{font-size:1em;color:#989ba1}
+.adm-crumb b{font-weight:400;color:#555}
+.adm-h3{font-size:1.667em;font-weight:600;color:#3a3f58;margin:.1em 0 .55em;letter-spacing:-.03em}
+.adm-card{border:1px solid #e6e8eb;border-radius:.27em;background:#fff;padding:1.15em;box-shadow:0 0 1px rgba(0,0,0,.125),0 1px 3px rgba(0,0,0,.2)}
+.adm-notice{display:flex;gap:.55em;align-items:center;color:#555;margin-bottom:.95em}
+.adm-notice .ic{color:#343a40;width:1.25em;height:1.25em}
+
+.adm-filter{background:#f4f6f9;border-radius:.27em;padding:.9em;display:flex;flex-wrap:wrap;gap:.55em;align-items:center}
+.adm .f{height:2.53em;display:inline-flex;align-items:center;gap:.6em;border:1px solid #ced4da;border-radius:.27em;padding:0 .75em;background:#fff;color:#495057;white-space:nowrap}
+.adm .f .k{color:#6c757d;padding-right:.6em;border-right:1px solid #dee2e6}
+.adm .f.sel::after{content:"⌄";margin-left:auto;padding-left:1.4em;color:#6c757d;transform:translateY(-.18em)}
+.adm .f.grow{flex:1;min-width:9em;color:#a9aab1}
+.adm .f.date .ic{width:1.15em;height:1.15em;color:#495057;margin-left:auto;padding-left:1em;box-sizing:content-box}
+.adm .b{height:2.53em;display:inline-flex;align-items:center;gap:.4em;padding:0 .85em;border-radius:.27em;font-size:1.06em;border:1px solid #dee2e6;background:#fff;color:#212529;white-space:nowrap;font-family:inherit;letter-spacing:-.02em}
+.adm .b .ic{width:1.15em;height:1.15em}
+.adm .b.pri{background:#007bff;border-color:#007bff;color:#fff}
+.adm .b.dark{background:#343a40;border-color:#343a40;color:#fff}
+.adm .b.sec{background:#6c757d;border-color:#6c757d;color:#fff}
+.adm .b.out{border-color:#343a40;color:#343a40}
+.adm .b.ok{background:#28a745;border-color:#28a745;color:#fff}
+.adm .b.danger{background:#dc3545;border-color:#dc3545;color:#fff}
+.adm .b.dis{background:#e9ecef;border-color:#dee2e6;color:#adb5bd}
+
+.adm-listtop{display:flex;align-items:center;gap:.5em;margin:1.15em 0 .6em}
+.adm-listtop .cnt{color:#555}
+.adm-listtop .sp{flex:1}
+
+.adm-tw{overflow-x:auto}
+.adm table{width:100%;border-collapse:collapse;min-width:0;font-size:1em}
+.adm th{border-top:2px solid #bdbdbd;border-bottom:1px solid #ddd;background:#fcfcfc;color:#2a2e3f;border-left:1px solid #eee;font-weight:700}
+.adm td{border-bottom:1px solid #ddd;color:#555;border-left:1px solid #eee}
+.adm th,.adm td{font-size:1em;padding:.75em .55em;text-align:center;line-height:1.5;word-break:keep-all;font-family:inherit;letter-spacing:-.02em;vertical-align:middle}
+.adm th:first-child,.adm td:first-child{border-left:0}
+.adm td.l,.adm th.l{text-align:left}
+/* 실측 관리자는 금액도 가운데 정렬이다. .r 은 자릿수 정렬만 담당한다 */
+.adm td.r,.adm th.r{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm td.blue{color:#007bff}
+.adm td.red{color:#dc3545}
+.adm td code{background:transparent;padding:0;white-space:nowrap}
+.adm tbody tr:hover td{background:#f0f0f3;color:#2a2a2a}
+.adm tr.mark td{background:#fff8e6}
+.adm tr.hold td{background:#fdf6e3}
+.adm .cb{width:1.25em;height:1.25em;border:1px solid #b9bfc6;border-radius:.2em;display:inline-block;vertical-align:middle;background:#fff}
+
+.adm-page{display:flex;justify-content:center;align-items:center;gap:.3em;margin-top:1.2em}
+.adm-page a{min-width:2.4em;height:2.4em;padding:0 .3em;display:grid;place-items:center;border:1px solid #dee2e6;color:#007bff;text-decoration:none;border-radius:.2em;font-size:.95em;background:#fff}
+.adm-page a.on{background:#007bff;border-color:#007bff;color:#fff}
+.adm-page a.mute{color:#6c757d}
+
+/* 폼 — /corp/corp/add 실측: 라벨 좌측 고정폭, 필수는 라벨 뒤 빨간 * */
+.adm-form{display:flex;flex-direction:column;gap:.9em;margin-top:.2em}
+.adm-row{display:grid;grid-template-columns:10em minmax(0,1fr);gap:1.1em;align-items:center}
+@media (max-width:760px){.adm-row{grid-template-columns:minmax(0,1fr);gap:.3em}}
+.adm-row > .lb{color:#212529}
+.adm-row > .lb em{color:#dc3545;font-style:normal}
+.adm-row .help{font-size:.92em;color:#8a6d3b;margin-top:.35em}
+.adm-row .val{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.adm-row .f{flex:1}
+/* 값이 채워진 읽기 전용 칸. .f.grow 의 플레이스홀더 회색을 이겨야 한다 */
+.adm .ro,.adm .f.grow.ro,.adm .f.sel.ro{color:#495057}
+.adm-foot{display:flex;justify-content:flex-end;gap:.6em;border-top:1px solid #eee;padding-top:1em;margin-top:1.2em}
+.adm-foot .lead{margin-right:auto;color:#8a6d3b;align-self:center}
+
+/* 라디오 선택 목록 */
+.adm-opt{display:flex;flex-direction:column;gap:.4em}
+.adm-opt .o{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:.7em;align-items:start;border:1px solid #dee2e6;border-radius:.27em;padding:.5em .8em;background:#fff}
+.adm-opt .o .rd{width:1.15em;height:1.15em;border-radius:50%;border:1.5px solid #ced4da;margin-top:.25em}
+.adm-opt .o.sel{border-color:#007bff;background:#f2f7ff}
+.adm-opt .o.sel .rd{border-color:#007bff;background:radial-gradient(circle,#007bff 0 42%,transparent 44%)}
+.adm-opt .nm{font-weight:600;display:flex;gap:.5em;align-items:baseline;flex-wrap:wrap}
+.adm-opt .nm code{font-size:.85em;color:#6c757d;font-weight:400;font-family:ui-monospace,Menlo,monospace}
+.adm-opt .ds{color:#555;font-size:.95em;margin-top:.1em}
+
+/* 모달 — AdminLTE modal */
+.adm-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:1.5em}
+.adm-modal{width:min(38em,100%);background:#fff;border-radius:.4em;box-shadow:0 .5em 2em rgba(0,0,0,.35);overflow:hidden}
+.adm-modal .mh{display:flex;align-items:center;padding:.9em 1.1em;border-bottom:1px solid #dee2e6;font-size:1.2em;font-weight:600;color:#3a3f58}
+.adm-modal .mh .x{margin-left:auto;color:#6c757d;font-size:1.1em}
+.adm-modal .mb{padding:1.1em}
+.adm-modal .mf{display:flex;justify-content:flex-end;gap:.6em;padding:.9em 1.1em;border-top:1px solid #dee2e6;background:#f8f9fa}
+
+/* 요약 스탯 — 캠페인 상세 예산 패널 */
+.adm-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.7em;margin-bottom:1em}
+.adm-stat .s{border:1px solid #e6e8eb;border-radius:.27em;padding:.75em .9em;background:#fff}
+.adm-stat .s .k{color:#6c757d;font-size:.95em}
+.adm-stat .s .v{font-size:1.45em;font-weight:700;color:#3a3f58;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:.15em}
+.adm-stat .s .n{color:#8a8f96;font-size:.9em}
+.adm-stat .s.hold{background:#fdf6e3;border-color:#e8dcbb}
+.adm-stat .s.hold .v{color:#8a6d3b}
+.adm-stat .s.free{background:#f2f7ff;border-color:#c9ddfb}
+.adm-stat .s.free .v{color:#007bff}
+
+/* 배지 */
+.adm .bd{display:inline-block;border-radius:1em;padding:.1em .7em;font-size:.85em;border:1px solid currentColor;white-space:nowrap}
+.adm .bd.b-ok{color:#28a745}
+.adm .bd.b-warn{color:#8a6d3b}
+.adm .bd.b-stop{color:#dc3545}
+.adm .bd.b-mute{color:#6c757d}
+.adm .bd.b-pri{color:#007bff}
+.adm code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<g id="i-bell" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></g>
+<g id="i-link" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></g>
+<g id="i-out" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g>
+<g id="i-shield" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></g>
+<g id="i-case" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g>
+<g id="i-building" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M8 6h2M14 6h2M8 10h2M14 10h2M8 14h2M14 14h2M10 22v-4h4v4"/></g>
+<g id="i-user" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
+<g id="i-lock" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g>
+<g id="i-tag" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/></g>
+<g id="i-pie" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15.5A9 9 0 1 1 8.5 3"/><path d="M21.5 11.5A9.5 9.5 0 0 0 12.5 2.5v9h9z"/></g>
+<g id="i-doc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></g>
+<g id="i-info" stroke="none" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM13.3 18h-2.6v-7.2h2.6z"/></g>
+<g id="i-cal" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g>
+<g id="i-refresh" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></g>
+<g id="i-xls" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13l6 6M15 13l-6 6"/></g>
+<g id="i-mark" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4.4"/><circle cx="16" cy="12" r="4.4"/><path d="M12 8.2v7.6"/></g>
+</defs></svg>
+
+<div class="deck" id="deck">
+
+<!-- 0 ============ 표지 -->
+<section class="slide cover" id="s0">
+  <div class="shead">
+    <div class="eyebrow">완주 감사 쿠폰 · 캠페인 관리</div>
+    <h1>캠페인이 조건을 정하고, 아래는 그 조건대로만 움직인다</h1>
+    <p class="sub">기업 한 곳이 기간·예산·상품·문구를 한 번 정한다. 그 뒤 예약 수백 건과 발행 수천 건은 전부 그 조건으로 처리된다.</p>
+  </div>
+
+  <div class="covergrid">
+    <div class="cg a"><div class="code">CAMPAIGN</div><div class="nm">캠페인</div><div class="ds">계약 · 기간 · 운영 모드. 여기서 정한 것은 아래에서 못 바꾼다</div></div>
+    <div class="cg"><div class="code">POLICY VERSION</div><div class="nm">정책 버전</div><div class="ds">문구 · 상품 · 한도. 바뀌면 새 버전이 생긴다</div></div>
+    <div class="cg"><div class="code">BUDGET</div><div class="nm">월 배정</div><div class="ds">그 달 상한. 다월이면 월마다 1행</div></div>
+    <div class="cg"><div class="code">RESERVATION</div><div class="nm">예약</div><div class="ds">고객 1명 = 1건. 예산을 잡아 둔다</div></div>
+    <div class="cg"><div class="code">ISSUE</div><div class="nm">발행</div><div class="ds">벤더에 실제로 요청한 건만 남는다</div></div>
+  </div>
+
+  <div class="callout"><b>이 문서가 다루는 것은 세 가지다.</b> 관리자 화면이 무엇을 보여 주는가 · 어떤 값이 왜 잠기는가 · 벤더 응답이 이상할 때 화면에서 무엇을 하는가.</div>
+  <p class="note">화면은 <code>s-admin.insuniverse.com</code> 2026-09-02 실측 스타일 재현. 데이터는 예시값.</p>
+</section>
+
+<!-- 1 ============ 구조 -->
+<section class="slide" id="s1">
+  <div class="shead">
+    <div class="krow"><span class="kicker">구조 · 화면 지도</span></div>
+    <h2>캠페인 아래에 붙는 것, 그리고 그것을 다루는 화면</h2>
+  </div>
+
+  <div class="stage wide">
+    <div class="rel">
+      <div class="rel-root"><span class="t">캠페인 1건</span><span class="s">기업 · 기간 · 운영 모드 · 캠페인 코드</span></div>
+      <div class="rel-kids">
+        <div class="kid"><span class="h">정책 버전</span><span class="c">캠페인 × 버전</span>
+          <span class="d">문구 · 동의 · 상품 · 한도. 효력 기간이 있다</span></div>
+        <div class="kid"><span class="h">월 배정</span><span class="c">캠페인 × 월</span>
+          <span class="d">그 달 상한</span></div>
+        <div class="kid"><span class="h">예약</span><span class="c">고객 1명당 1건</span>
+          <span class="d">예산을 잡아 둔다. 생성 시점의 정책 버전을 기록한다</span></div>
+        <div class="rel-kids">
+          <div class="kid nest"><span class="h">발행</span><span class="c">벤더 요청 1건</span>
+            <span class="d">요청한 것만 행이 생긴다. 고객 거절은 여기 없다</span></div>
+        </div>
+        <div class="kid"><span class="h">정산</span><span class="c">캠페인 × 월</span>
+          <span class="d">우리 집계와 벤더 청구를 맞춘 결과</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h3>메뉴 자리</h3>
+      <p class="note">1단 메뉴를 새로 만들지 않는다. <b>기업정산 관리</b> 아래 2단으로 넣고 기존 목록·필터·페이지네이션 위젯을 그대로 쓴다.</p>
+      <div class="screens" style="grid-template-columns:1fr">
+        <div class="sc a"><div class="nm">쿠폰 캠페인</div><div class="pt">/coupon/campaign</div><div class="ds">목록 · 등록 · 상세</div></div>
+        <div class="sc a"><div class="nm">쿠폰 발행 현황</div><div class="pt">/coupon/issue</div><div class="ds">거래번호로 개별 건 추적</div></div>
+        <div class="sc a"><div class="nm">쿠폰 정산 · 대사</div><div class="pt">/coupon/settlement</div><div class="ds">별도 문서 — <a href="https://claude.ai/code/artifact/3b711771-72a9-4092-9a3e-7a364e841739">완주 감사 쿠폰 설계</a></div></div>
+        <div class="sc b"><div class="nm">기업 콘솔</div><div class="pt">/corp/coupon/*</div><div class="ds">자사만 조회. 캠페인명·일일 한도·문구만 수정</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn"><b>공통 검색 위젯은 다중선택이 안 된다.</b> <code>SearchForm</code> 의 select 값이 단일 문자열이다. 계약상태·발행상태 두 필터는 배열 직렬화를 추가하거나 전용 컴포넌트를 써야 한다.</div>
+</section>
+
+<!-- 2 ============ 목록 -->
+<section class="slide" id="s2">
+  <div class="shead">
+    <div class="krow"><span class="tag">화면 1</span><span class="kicker">쿠폰 캠페인 목록</span></div>
+    <h2>금액 열이 셋인 이유</h2>
+    <p class="lede">한 캠페인 안에 <b>쓸 수 있는 돈 · 잡아 둔 돈 · 이미 나간 돈</b>이 동시에 있다. “예산 상태” 한 칸으로는 표현이 안 된다.</p>
+  </div>
+
+  <div class="adm">
+    <div class="adm-top"><span class="burger">☰</span><span class="tools">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg>
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-link"/></svg>
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-out"/></svg></span>
+    </div>
+    <div class="adm-body">
+      <div class="adm-side">
+        <div class="adm-brand"><svg class="mk" viewBox="0 0 24 24"><use href="#i-mark"/></svg>보험유니버스</div>
+        <div class="hd">보험유니버스 서비스 관리</div>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg>알림목록</a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg>보안 관리<span class="caret">‹</span></a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-case"/></svg>영업대리점 관리<span class="caret">‹</span></a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-building"/></svg>기업 관리<span class="caret">‹</span></a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-user"/></svg>회원 관리<span class="caret">‹</span></a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-lock"/></svg>상품 관리<span class="caret">‹</span></a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-tag"/></svg>머니 관리<span class="caret">‹</span></a>
+        <a class="adm-nav on" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-tag"/></svg>기업정산 관리<span class="caret">⌄</span></a>
+        <a class="adm-nav adm-sub" href="#s2">정산 관리</a>
+        <a class="adm-nav adm-sub cur" href="#s2">쿠폰 캠페인</a>
+        <a class="adm-nav adm-sub" href="#s5">쿠폰 발행 현황</a>
+        <a class="adm-nav adm-sub" href="#s2">쿠폰 정산 · 대사</a>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pie"/></svg>통계 조회<span class="caret">‹</span></a>
+        <div class="hd sep">CS서비스 관리</div>
+        <a class="adm-nav" href="#s2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-doc"/></svg>청구서 관리<span class="caret">‹</span></a>
+      </div>
+      <div class="adm-main">
+        <div class="adm-crumb">기업정산 관리 / <b>쿠폰 캠페인</b></div>
+        <div class="adm-h3">쿠폰 캠페인</div>
+        <div class="adm-card">
+          <div class="adm-notice"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>기업이 쿠폰을 어떤 조건으로 지급할지 정하는 화면입니다. 승인된 캠페인만 FC·고객 화면에 반영됩니다.</span></div>
+          <div class="adm-filter">
+            <span class="f sel">배정월</span>
+            <span class="f date ro">2026-09<svg class="ic" viewBox="0 0 24 24"><use href="#i-cal"/></svg></span>
+            <button class="b dark" type="button">전체</button>
+            <button class="b dark" type="button">1달</button>
+            <button class="b dark" type="button">3달</button>
+            <span class="f sel"><span class="k">기업명</span>전체</span>
+            <span class="f sel"><span class="k">계약상태</span>전체</span>
+            <span class="f sel"><span class="k">운영모드</span>전체</span>
+            <span class="f grow">검색어 입력</span>
+            <button class="b dark" type="button">검색</button>
+            <button class="b out" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+          </div>
+          <div class="adm-listtop"><span class="cnt">총 4건</span><span class="sp"></span>
+            <button class="b ok" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-xls"/></svg>엑셀다운로드</button>
+            <button class="b pri" type="button">신규등록</button>
+          </div>
+          <div class="adm-tw">
+            <table>
+              <thead><tr><th><span class="cb"></span></th><th>No</th><th>기업명</th><th>캠페인코드</th><th>운영모드</th><th>계약상태</th><th>기간</th><th>9월 배정</th><th>확정 차감</th><th>활성 홀드</th><th>가용 잔액</th></tr></thead>
+              <tbody>
+                <tr><td><span class="cb"></span></td><td>4</td><td>한화금융 서울</td><td><code>IU-CARE-001</code></td><td>정책 자동</td><td><span class="bd b-pri">ACTIVE</span></td><td>09-01 ~ 09-30</td><td class="r">5,000,000원</td><td class="r">1,420,000원</td><td class="r">115,000원</td><td class="r blue">3,465,000원</td></tr>
+                <tr><td><span class="cb"></span></td><td>3</td><td>메트라이프 강남</td><td><code>IU-CARE-004</code></td><td>정책 자동</td><td><span class="bd b-pri">ACTIVE</span></td><td>09-01 ~ 09-30</td><td class="r">3,000,000원</td><td class="r">480,000원</td><td class="r">40,000원</td><td class="r blue">2,480,000원</td></tr>
+                <tr class="mark"><td><span class="cb"></span></td><td>2</td><td>삼성생명 분당</td><td><code>IU-CARE-007</code></td><td>보조</td><td><span class="bd b-stop">SUSPENDED</span></td><td>09-01 ~ 09-30</td><td class="r">4,000,000원</td><td class="r">865,000원</td><td class="r">25,000원</td><td class="r blue">3,110,000원</td></tr>
+                <tr><td><span class="cb"></span></td><td>1</td><td>인파스</td><td><code>IU-INPAS-001</code></td><td>수동</td><td><span class="bd b-mute">DRAFT</span></td><td>10-01 ~ 10-31</td><td class="r">-</td><td class="r">0원</td><td class="r">0원</td><td class="r">-</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage split">
+    <div class="callout"><b>가용 잔액 = 배정 − 확정 차감 − 활성 홀드.</b> 홀드를 빼지 않으면 이미 고객에게 약속한 돈이 다시 쓸 수 있는 돈으로 보인다. FC 화면의 “남은 예산”도 이 값을 쓴다.</div>
+    <p class="note"><b>SUSPENDED 인데 잔액이 남아 있다.</b> 중지는 예산 문제와 별개다 — 슬라이드 7.</p>
+  </div>
+</section>
+
+<!-- 3 ============ 상세 · 잠금 -->
+<section class="slide" id="s3">
+  <div class="shead">
+    <div class="krow"><span class="tag">화면 2</span><span class="kicker">캠페인 상세</span></div>
+    <h2>배지가 곧 변경 규칙이다</h2>
+    <p class="lede">발행이나 홀드가 하나라도 붙으면 필드 절반이 잠긴다. 화면 배지와 API 검증이 같은 판정을 쓴다.</p>
+  </div>
+
+  <div class="stage wide">
+    <div class="adm">
+      <div class="adm-top"><span class="burger">☰</span><span class="tools">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg>
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-link"/></svg>
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-out"/></svg></span>
+      </div>
+      <div class="adm-body">
+        <div class="adm-side">
+          <div class="adm-brand"><svg class="mk" viewBox="0 0 24 24"><use href="#i-mark"/></svg>보험유니버스</div>
+          <div class="hd">보험유니버스 서비스 관리</div>
+          <a class="adm-nav" href="#s3"><svg class="ic" viewBox="0 0 24 24"><use href="#i-building"/></svg>기업 관리<span class="caret">‹</span></a>
+          <a class="adm-nav" href="#s3"><svg class="ic" viewBox="0 0 24 24"><use href="#i-tag"/></svg>머니 관리<span class="caret">‹</span></a>
+          <a class="adm-nav on" href="#s3"><svg class="ic" viewBox="0 0 24 24"><use href="#i-tag"/></svg>기업정산 관리<span class="caret">⌄</span></a>
+          <a class="adm-nav adm-sub" href="#s3">정산 관리</a>
+          <a class="adm-nav adm-sub cur" href="#s3">쿠폰 캠페인</a>
+          <a class="adm-nav adm-sub" href="#s5">쿠폰 발행 현황</a>
+          <a class="adm-nav" href="#s3"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pie"/></svg>통계 조회<span class="caret">‹</span></a>
+        </div>
+        <div class="adm-main">
+          <div class="adm-crumb">기업정산 관리 / 쿠폰 캠페인 / <b>IU-CARE-001</b></div>
+          <div class="adm-h3">캠페인 상세</div>
+          <div class="adm-card">
+            <div class="adm-notice"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>확정 발행 284건, 활성 홀드 23건이 있는 캠페인입니다. 상품·누적 한도·운영 모드는 수정할 수 없습니다.</span></div>
+            <div class="adm-form">
+              <div class="adm-row"><span class="lb">캠페인코드<em>*</em></span><span class="val"><span class="f grow ro"><code>IU-CARE-001</code></span><span class="bd b-stop">잠김</span></span></div>
+              <div class="adm-row"><span class="lb">비용 주체<em>*</em></span><span class="val"><span class="f sel grow ro">GA 고객관리비</span><span class="bd b-stop">잠김</span></span></div>
+              <div class="adm-row"><span class="lb">캠페인명<em>*</em></span><span class="val"><span class="f grow ro">9월 고객관리</span><span class="bd b-ok">수정 가능</span></span></div>
+              <div class="adm-row"><span class="lb">캠페인 기간<em>*</em></span><span class="val"><span class="f date ro">2026-09-01<svg class="ic" viewBox="0 0 24 24"><use href="#i-cal"/></svg></span><span class="ro">~</span><span class="f date ro">2026-09-30<svg class="ic" viewBox="0 0 24 24"><use href="#i-cal"/></svg></span><span class="bd b-warn">단축만</span></span></div>
+              <div class="adm-row"><span class="lb">9월 배정<em>*</em></span><span class="val"><span class="f grow ro">5,000,000원</span><span class="bd b-warn">1,535,000원 미만 불가</span></span></div>
+              <div class="adm-row"><span class="lb">일일 한도</span><span class="val"><span class="f grow ro">300,000원</span><span class="bd b-ok">수정 가능</span></span></div>
+              <div class="adm-row" style="align-items:start">
+                <span class="lb" style="padding-top:.5em">운영 모드<em>*</em></span>
+                <div class="val" style="display:block">
+                  <div class="adm-opt"><div class="o sel"><span class="rd"></span><div><div class="nm">정책 자동 <code>POLICY_AUTO</code></div><div class="ds">초대할 때 예약하고, 완료 화면에서 고객이 상품을 고른다</div></div><span class="bd b-stop">잠김</span></div></div>
+                  <div class="help">예약이나 발행이 붙은 뒤에는 모드를 바꿀 수 없습니다. 바꾸려면 새 캠페인을 등록하세요.</div>
+                </div>
+              </div>
+              <div class="adm-row"><span class="lb">적용 범위<em>*</em></span><span class="val"><span class="f sel grow ro">서울지점 외 3개 · FC 128명</span><span class="bd b-warn">좁히기만</span></span></div>
+              <div class="adm-row"><span class="lb">제공 상품<em>*</em></span><span class="val"><span class="f grow ro">3종 · 정책 버전 v2</span><span class="bd b-mute">새 버전으로만</span></span></div>
+              <div class="adm-row"><span class="lb">1인 누적 한도<em>*</em></span><span class="val"><span class="f grow ro">180일 1회 · FC당 월 20건</span><span class="bd b-mute">새 버전으로만</span></span></div>
+            </div>
+            <div class="adm-foot">
+              <span class="lead">확정 발행 284건 · 활성 홀드 23건</span>
+              <button class="b sec" type="button">목록</button>
+              <button class="b danger" type="button">일시정지</button>
+              <button class="b pri" type="button">저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="locks" style="grid-template-columns:1fr">
+        <div class="lk l1"><span class="bdg">잠김</span>
+          <ul><li>캠페인 코드 · 비용 주체 · 문서코드</li><li>기업 · GA</li><li>운영 모드</li></ul>
+          <div class="why">바꾸면 과거 발행의 손익 귀속이 갈린다</div></div>
+        <div class="lk l2"><span class="bdg">새 버전으로만</span>
+          <ul><li>문구 · 동의 버전</li><li>제공 상품과 단가</li><li>1인 누적 한도</li></ul>
+          <div class="why">이미 나간 건은 그때의 버전을 계속 가리킨다</div></div>
+        <div class="lk l3"><span class="bdg">좁히기만</span>
+          <ul><li>적용 범위 · 본부별 한도</li><li>종료일 — 단축만</li><li>월 배정 — 확정+홀드 이상만</li></ul>
+          <div class="why">이미 약속한 대상은 못 뺀다</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout stop"><b>잠긴 값을 바꿔야 하면 새 캠페인을 만든다.</b> 기존 캠페인을 고치는 우회로는 두지 않는다. 판정은 트랜잭션 안에서 캠페인 행을 잠그고 센다 — 판정과 저장 사이에 예약이 붙으면 저장을 실패시킨다.</div>
+</section>
+
+<!-- 4 ============ 정책 버전 -->
+<section class="slide" id="s4">
+  <div class="shead">
+    <div class="krow"><span class="tag">구성 핵심</span><span class="kicker">정책 버전</span></div>
+    <h2>문구·상품·한도는 덮어쓰지 않고 버전을 쌓는다</h2>
+    <p class="lede">캠페인 행을 덮어쓰면 “그 고객에게 그때 뭐라고 약속했는지”를 재현할 수 없다. 분쟁 때 필요한 것이 그 값이다.</p>
+  </div>
+
+  <div class="stage wide">
+    <div class="adm lg">
+      <div class="adm-main" style="padding:1.2em">
+        <div class="adm-card">
+          <div class="adm-notice"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>문구·한도·상품을 바꾸면 새 버전이 생깁니다. 이미 나간 건은 그때의 버전을 계속 가리킵니다.</span></div>
+          <div class="adm-listtop" style="margin-top:0"><span class="cnt">정책 버전 2건</span><span class="sp"></span><button class="b pri" type="button">새 버전 만들기</button></div>
+          <div class="adm-tw"><table>
+            <thead><tr><th>버전</th><th>효력 시작</th><th>효력 종료</th><th>제공 상품</th><th>일일 한도</th><th>적용 건수</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>v2</td><td>2026-09-15</td><td>-</td><td>3종</td><td class="r">300,000원</td><td class="r">96건</td><td><span class="bd b-pri">적용 중</span></td></tr>
+              <tr><td>v1</td><td>2026-09-01</td><td>2026-09-14</td><td>3종</td><td class="r">250,000원</td><td class="r">188건</td><td><span class="bd b-mute">종료</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h3>발행 1건이 가리키는 것</h3>
+      <div class="panel">
+        <div class="tl">
+          <div class="r on"><span class="t">09-03 10:31</span><span class="m"></span><span class="b"><b>발행 #90112</b><br><span>정책 v1 · 아메리카노 5,000원</span></span></div>
+          <div class="r"><span class="t">09-15</span><span class="m"></span><span class="b">정책 v2 시작 — 한도 30만원<br><span>#90112 는 계속 v1 을 가리킨다</span></span></div>
+          <div class="r on"><span class="t">09-20 14:02</span><span class="m"></span><span class="b"><b>발행 #90418</b><br><span>정책 v2 · 조각 케이크 5,000원</span></span></div>
+        </div>
+      </div>
+      <div class="callout"><b>상품 목록은 세 군데에 따로 산다.</b> 벤더 카탈로그 캐시(계속 갱신) · 정책 버전의 제공 목록(버전 고정) · 발행 스냅샷(영구 고정). 한 곳에 몰면 고정할 값이 바뀌고 갱신할 값이 안 바뀐다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ============ 예약 상태 -->
+<section class="slide" id="s5">
+  <div class="shead">
+    <div class="krow"><span class="tag warn">상태 1/3</span><span class="kicker">예약 — 예산이 잡혀 있는가</span></div>
+    <h2>예약 상태는 “이 돈이 아직 묶여 있는가”만 말한다</h2>
+    <p class="lede">묶여 있으면 <b>홀드</b>, 아니면 <b>해제</b>. 화면에서는 두 색으로 보이면 된다. 홀드가 세 종류인 것이 함정이다.</p>
+  </div>
+
+  <div class="adm">
+    <div class="adm-main" style="padding:1.2em">
+      <div class="adm-card">
+        <div class="adm-crumb" style="margin-bottom:.8em">한화금융 서울 / <b>IU-CARE-001</b> / 2026-09 예약 내역</div>
+        <div class="adm-stat">
+          <div class="s"><div class="k">9월 배정</div><div class="v">5,000,000원</div></div>
+          <div class="s"><div class="k">확정 차감</div><div class="v">1,420,000원</div><div class="n">발행 284건</div></div>
+          <div class="s hold"><div class="k">활성 홀드</div><div class="v">115,000원</div><div class="n">예약 23건 — 아래 3상태</div></div>
+          <div class="s free"><div class="k">가용 잔액</div><div class="v">3,465,000원</div><div class="n">FC 화면의 “남은 예산”</div></div>
+        </div>
+        <div class="adm-tw"><table>
+          <thead><tr><th>예약번호</th><th>FC</th><th>금액</th><th>예약 상태</th><th>예산</th><th>만료</th><th>처리</th></tr></thead>
+          <tbody>
+            <tr class="hold"><td><code>R-4471</code></td><td>김FC</td><td class="r">5,000원</td><td>예약됨 <span class="bd b-mute">RESERVED</span></td><td><span class="bd b-warn">홀드</span></td><td>09-08 10:02</td><td>고객이 아직 안 옴</td></tr>
+            <tr class="hold"><td><code>R-4482</code></td><td>이FC</td><td class="r">5,000원</td><td>선택 중 <span class="bd b-mute">CHOICE_PENDING</span></td><td><span class="bd b-warn">홀드</span></td><td>09-08 11:20</td><td>고객이 화면을 보고 있음</td></tr>
+            <tr class="hold"><td><code>R-4490</code></td><td>박FC</td><td class="r">5,000원</td><td>확인 필요 <span class="bd b-stop">UNKNOWN</span></td><td><span class="bd b-warn">홀드</span></td><td class="red">해제 안 함</td><td><button class="b dark" type="button">발행 현황에서 확인</button></td></tr>
+            <tr><td><code>R-4455</code></td><td>최FC</td><td class="r">5,000원</td><td>거절 <span class="bd b-mute">DECLINED</span></td><td><span class="bd b-ok">해제됨</span></td><td>-</td><td>고객이 [받지 않기]</td></tr>
+            <tr><td><code>R-4402</code></td><td>정FC</td><td class="r">5,000원</td><td>만료 <span class="bd b-mute">RELEASED</span></td><td><span class="bd b-ok">해제됨</span></td><td>09-01 09:00 경과</td><td>만료 배치가 해제</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage split">
+    <div class="callout warn"><b>홀드는 세 상태다 — 예약됨 · 선택 중 · 확인 필요.</b> 잔액 계산에서 <code>RESERVED</code> 만 빼면 나머지 둘의 금액이 다시 쓸 수 있는 돈으로 보여 초과 예약이 난다. 이 정의를 한 곳에 두고 화면·API·배치가 같은 것을 쓴다.</div>
+    <div class="callout stop"><b>만료 시각은 예약마다 다르다.</b> 예약을 만든 시각 + TTL 로 행에 박는다. 캠페인이 끝나도 이미 잡힌 예약은 자기 만료 시각까지 산다 — 고객에게 이미 보인 약속이라서.</div>
+  </div>
+</section>
+
+<!-- 6 ============ 발행 상태 -->
+<section class="slide" id="s6">
+  <div class="shead">
+    <div class="krow"><span class="tag warn">상태 2/3</span><span class="kicker">발행 — 벤더가 뭐라고 답했는가</span></div>
+    <h2>발행 행은 벤더에 요청한 건만 만든다</h2>
+    <p class="lede">고객 거절·예약 만료는 요청이 없으니 이 목록에 없다. 여기 있는 건 전부 “헤일로에 보냈다”는 뜻이다.</p>
+  </div>
+
+  <div class="stage wide">
+    <div class="adm">
+      <div class="adm-main" style="padding:1.2em">
+        <div class="adm-card">
+          <div class="adm-crumb" style="margin-bottom:.8em">기업정산 관리 / <b>쿠폰 발행 현황</b></div>
+          <div class="adm-filter" style="margin-bottom:1em">
+            <span class="f sel"><span class="k">기업명</span>한화금융 서울</span>
+            <span class="f sel"><span class="k">발행상태</span>확인 필요</span>
+            <span class="f grow">거래번호 검색</span>
+            <button class="b dark" type="button">검색</button>
+          </div>
+          <div class="adm-listtop" style="margin-top:0"><span class="cnt">총 4건 · 확인 필요 2건</span><span class="sp"></span><button class="b dark" type="button">선택 재조회</button></div>
+          <div class="adm-tw"><table>
+            <thead><tr><th><span class="cb"></span></th><th>거래번호</th><th>상품</th><th>발행상태</th><th>벤더 발행번호</th><th>요청일시</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cb"></span></td><td><code>B-88f0a1</code></td><td>아메리카노 Tall</td><td><span class="bd b-ok">발행완료</span></td><td><code>2026090110311</code></td><td>09-01 10:31</td></tr>
+              <tr class="mark"><td><span class="cb"></span></td><td><code>B-91c2d7</code></td><td>조각 케이크</td><td><span class="bd b-stop">확인 필요</span></td><td>-</td><td>09-01 14:07</td></tr>
+              <tr><td><span class="cb"></span></td><td><code>B-4d10f8</code></td><td>카페라떼 Tall</td><td><span class="bd b-mute">발행실패</span></td><td>-</td><td>09-02 09:12</td></tr>
+              <tr class="mark"><td><span class="cb"></span></td><td><code>B-4d10fa</code></td><td>아메리카노 Tall</td><td><span class="bd b-stop">확인 필요</span></td><td>-</td><td>09-02 09:15</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h3>B-91c2d7 한 건</h3>
+      <div class="panel">
+        <div class="tl">
+          <div class="r on"><span class="t">14:07:02</span><span class="m"></span><span class="b"><b>요청 기록</b><br><span>거래번호 발급 후 <b>보내기 전에</b> 먼저 저장</span></span></div>
+          <div class="r warn"><span class="t">14:07:09</span><span class="m"></span><span class="b"><b>응답: 빈 배열</b><br><span>200 인데 쿠폰이 없다</span></span></div>
+          <div class="r stop"><span class="t">지금</span><span class="m"></span><span class="b"><b>확인 필요</b><br><span>예약 홀드 유지 · 재시도 금지</span></span></div>
+        </div>
+      </div>
+      <div class="callout stop"><b>이 건을 실패로 처리하면 이중 발행이 난다.</b> 벤더에는 발행됐는데 응답만 유실됐을 수 있다. 예약을 풀고 다시 보내면 고객에게 두 장이 간다.</div>
+    </div>
+  </div>
+
+  <div class="fan">
+    <div class="fnode i"><div class="h">200 + 쿠폰 있음</div><div class="d"><b>발행완료</b> · 예산 확정 차감 · 고객 화면에 노출</div></div>
+    <div class="fnode u"><div class="h">200 + 빈 배열</div><div class="d"><b>확인 필요</b> · 홀드 유지 · 대사 큐</div></div>
+    <div class="fnode u"><div class="h">타임아웃 · 5xx</div><div class="d"><b>확인 필요</b> · 홀드 유지 · 대사 큐</div></div>
+    <div class="fnode f"><div class="h">4xx 검증 오류</div><div class="d"><b>발행실패</b> · 홀드 해제 · 고객이 다시 고르면 새 건</div></div>
+  </div>
+
+  <div class="callout warn"><b>[선택 재조회] 는 아직 못 만든다.</b> 거래번호로 발행 결과를 되묻는 API 가 헤일로에 없다. 열릴 때까지는 사람이 전화로 확인한다 — 슬라이드 9 P0.</div>
+</section>
+
+<!-- 7 ============ 캠페인 상태 -->
+<section class="slide" id="s7">
+  <div class="shead">
+    <div class="krow"><span class="tag warn">상태 3/3</span><span class="kicker">캠페인 — 신규 예약을 받는가</span></div>
+    <h2>중지는 한 종류가 아니다</h2>
+    <p class="lede">DRAFT → 승인 → ACTIVE → 종료는 일반적인 흐름이다. 특별한 것은 <b>SUSPENDED</b> 하나다. 사유에 따라 이미 한 약속을 이행할지가 갈린다.</p>
+  </div>
+
+  <div class="adm lg" style="max-width:900px;margin:0 auto">
+    <div class="adm-main" style="padding:1.4em;min-height:45em">
+      <div class="adm-card" style="opacity:.45">
+        <div class="adm-crumb">기업정산 관리 / 쿠폰 캠페인 / <b>IU-CARE-007</b></div>
+        <div class="adm-h3">캠페인 상세</div>
+      </div>
+      <div class="adm-dim">
+        <div class="adm-modal">
+          <div class="mh">캠페인 일시정지<span class="x">✕</span></div>
+          <div class="mb">
+            <div class="adm-notice"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>신규 예약은 모든 사유에서 즉시 막힙니다. 이미 예약된 건은 사유에 따라 다릅니다.</span></div>
+            <div class="adm-opt">
+              <div class="o sel"><span class="rd"></span><div><div class="nm">예산 소진 <code>FUNDING_EXHAUSTED</code></div><div class="ds">예약된 23건은 그대로 발행된다</div></div><span class="bd b-ok">기약속 이행</span></div>
+              <div class="o"><span class="rd"></span><div><div class="nm">미수 <code>PAYMENT_DEFAULT</code></div><div class="ds">예약된 23건은 그대로 발행된다</div></div><span class="bd b-ok">기약속 이행</span></div>
+              <div class="o"><span class="rd"></span><div><div class="nm">벤더 장애 <code>VENDOR_UNAVAILABLE</code></div><div class="ds">보류했다가 벤더 회복 후 재시도</div></div><span class="bd b-warn">보류</span></div>
+              <div class="o"><span class="rd"></span><div><div class="nm">법률 사건 <code>LEGAL_HOLD</code></div><div class="ds">예약된 건도 발행하지 않는다</div></div><span class="bd b-stop">전달 중지</span></div>
+              <div class="o"><span class="rd"></span><div><div class="nm">보안 사고 <code>SECURITY_INCIDENT</code></div><div class="ds">예약된 건도 발행하지 않는다</div></div><span class="bd b-stop">전달 중지</span></div>
+            </div>
+            <div class="adm-row" style="margin-top:1em"><span class="lb">재개 조건</span><span class="val"><span class="f grow ro">재충전 + 24시간 경과, 또는 운영자 승인</span></span></div>
+            <div class="adm-row" style="margin-top:.7em"><span class="lb">중지 근거<em>*</em></span><span class="val"><span class="f grow">사유를 입력하세요</span></span></div>
+          </div>
+          <div class="mf"><button class="b sec" type="button">취소</button><button class="b danger" type="button">일시정지</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage split">
+    <div class="callout stop"><b>다섯 사유를 같은 SUSPENDED 로 묶으면 안 된다.</b> 예산 소진에서 전달을 멈추면 고객에게 이미 보인 약속이 깨지고, 법률 사건에서 전달을 계속하면 멈춰야 할 때 못 멈춘다.</div>
+    <div class="callout"><b>재개 조건을 화면에 박아 둔다.</b> 조건이 없으면 운영자가 판단을 미루고 캠페인이 그대로 영구 중단된다. 계약 협의 항목 — 슬라이드 9.</div>
+  </div>
+</section>
+
+<!-- 8 ============ 돈 -->
+<section class="slide" id="s8">
+  <div class="shead">
+    <div class="krow"><span class="tag">정산</span><span class="kicker">누가 누구에게 얼마를 내는가</span></div>
+    <h2>쿠폰 1장에 금액이 둘 붙는다</h2>
+    <p class="lede">고객이 아메리카노 한 장을 받았다. 이때 돈은 두 번 움직이고, 두 금액이 다르다.</p>
+  </div>
+
+  <div class="money">
+    <div class="mnode">
+      <div class="who">기업 · 한화금융 서울</div>
+      <div class="act">선불 예산에서 빠진다</div>
+      <div class="amt">−5,000원</div>
+      <div class="lb">소비자가</div>
+    </div>
+    <div class="marrow"><span>청구</span>▶</div>
+    <div class="mnode mid">
+      <div class="who">알에스팀</div>
+      <div class="act">쿠폰을 사서 대신 발행한다</div>
+      <div class="amt">+300원</div>
+      <div class="lb">마진</div>
+    </div>
+    <div class="marrow"><span>지급</span>▶</div>
+    <div class="mnode">
+      <div class="who">헤일로 · 벤더</div>
+      <div class="act">쿠폰을 발행하고 매장과 정산한다</div>
+      <div class="amt">+4,700원</div>
+      <div class="lb">공급가</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <div class="owner"><b>기업 관리자</b>가 보는 화면 — 소비자가만 나온다</div>
+      <div class="adm">
+        <div class="adm-main" style="padding:1em">
+          <div class="adm-card">
+            <div class="adm-crumb" style="margin-bottom:.7em">쿠폰 관리 / <b>예산 사용 내역</b></div>
+            <div class="adm-tw"><table>
+              <thead><tr><th>일시</th><th>내용</th><th>금액</th><th>잔액</th></tr></thead>
+              <tbody>
+                <tr><td>09-01 10:31</td><td class="l">쿠폰 발행 · 아메리카노 Tall</td><td class="r red">−5,000원</td><td class="r">4,990,000원</td></tr>
+                <tr><td>09-01 09:52</td><td class="l">쿠폰 발행 · 조각 케이크</td><td class="r red">−5,000원</td><td class="r">4,995,000원</td></tr>
+                <tr><td>09-01 09:20</td><td class="l">쿠폰 취소 · 아메리카노 Tall</td><td class="r blue">+5,000원</td><td class="r">5,000,000원</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:6px">공급가와 마진은 기업에 노출하지 않는다.</p>
+    </div>
+
+    <div>
+      <div class="owner"><b>본사 · 알에스팀</b>이 보는 화면 — 두 축을 나란히 센다</div>
+      <div class="adm">
+        <div class="adm-main" style="padding:1em">
+          <div class="adm-card">
+            <div class="adm-crumb" style="margin-bottom:.7em">기업정산 관리 / <b>쿠폰 정산 · 대사</b> · 2026-09</div>
+            <div class="adm-tw"><table>
+              <thead><tr><th>기업명</th><th>발행</th><th>기업 청구<br>소비자가</th><th>벤더 원가<br>우리 집계</th><th>헤일로 청구</th><th>차액</th><th>정산</th></tr></thead>
+              <tbody>
+                <tr><td>한화금융 서울</td><td class="r">284건</td><td class="r">1,420,000원</td><td class="r">1,334,800원</td><td class="r">1,334,800원</td><td class="r">0원</td><td><button class="b pri" type="button">확정</button></td></tr>
+                <tr class="mark"><td>삼성생명 분당</td><td class="r">173건</td><td class="r">865,000원</td><td class="r">812,900원</td><td class="r">817,600원</td><td class="r red">+4,700원</td><td><button class="b dis" type="button">확정</button></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:6px">대사는 <b>벤더 원가 축에서만</b> 한다. 차액이 0이어야 [확정]이 열린다.</p>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="callout stop"><b>취소도 두 축에서 각각 뺀다.</b> 기업에는 5,000원을 돌려주고, 헤일로 청구에서는 4,700원이 빠진다. “발행액 − 취소액”을 한 식으로 쓰면 소비자가에서 공급가를 빼는 셈이라 결과가 틀린다.</div>
+    <div class="callout warn"><b>고객이 안 써도 두 금액 다 그대로다.</b> 만료는 회수가 아니다. 원가는 이미 나갔고 기업 차감도 유지한다. 사용률은 기업 리포트 지표일 뿐 정산 금액을 바꾸지 않는다.</div>
+  </div>
+</section>
+
+<!-- 9 ============ 전제 -->
+<section class="slide" id="s9">
+  <div class="shead">
+    <div class="krow"><span class="tag stop">착수 전</span><span class="kicker">개발이 아니라 벤더·계약 항목</span></div>
+    <h2>이 셋이 안 열리면 실물 발행을 시작할 수 없다</h2>
+  </div>
+
+  <div class="stage split">
+    <div class="tw"><table class="cls">
+      <thead><tr><th>필요한 것</th><th>없으면 생기는 일</th></tr></thead>
+      <tbody>
+        <tr><td>거래번호 재조회</td><td>“확인 필요” 건을 사람이 전화로 확인. [선택 재조회] 버튼이 안 돈다</td></tr>
+        <tr><td>쿠폰 보기 링크</td><td>문자를 보내야만 고객이 쿠폰을 받는다. 발송 동의가 발행의 전제가 된다</td></tr>
+        <tr><td>기간별 발행 목록</td><td>“헤일로에만 있는 발행”을 못 찾는다. 월 마감 대사 불가</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="side">
+      <h3>계약에서 정해야 할 것</h3>
+      <div class="tw"><table>
+        <tbody>
+          <tr><td>캠페인 코드별 벤더 문서코드 분리</td><td class="mono" style="white-space:nowrap;color:var(--ink-3)">손익 분리</td></tr>
+          <tr><td>단가 변동 차액 부담 주체</td><td class="mono" style="white-space:nowrap;color:var(--ink-3)">정산 부호</td></tr>
+          <tr><td>미사용 만료분 이익 귀속</td><td class="mono" style="white-space:nowrap;color:var(--ink-3)">월말 분쟁</td></tr>
+          <tr><td>중지 사유별 이행·재개 조건</td><td class="mono" style="white-space:nowrap;color:var(--ink-3)">슬라이드 7</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">법률 의견(관련 법 적용 · 누적 한도 · 포인트 성격)과 개인정보(분석 동의와 발송 동의 분리 · 수탁 약관)는 별도 게이트다.</p>
+    </div>
+  </div>
+
+  <div class="callout"><b>1차에서 안 만드는 것.</b> 초대 시 예고(법률 판정 후) · 실패 화면 판매(서비스 복구로 격리) · 수동·보조 모드 화면(데이터 모델만 넣고 UI 는 파일럿 뒤) · 자체 쿠폰 뷰어 · <b>정산 확정 자동화(안 한다. 사람이 누른다)</b>.</div>
+
+  <footer>
+    <span>근거 <code>2026-09-01-fc-coupon-flow-settlement-design.md</code></span>
+    <span><code>-halo-api-gap.md</code></span>
+    <span><code>-deep-review.md</code></span>
+    <span>화면은 <code>s-admin.insuniverse.com</code> 2026-09-02 실측 재현</span>
+  </footer>
+</section>
+
+</div>
+
+<nav class="rail" aria-label="슬라이드 이동">
+  <a href="#s0" aria-label="표지"></a><a href="#s1" aria-label="구조"></a><a href="#s2" aria-label="캠페인 목록"></a>
+  <a href="#s3" aria-label="캠페인 상세"></a><a href="#s4" aria-label="정책 버전"></a><a href="#s5" aria-label="예약 상태"></a>
+  <a href="#s6" aria-label="발행 상태"></a><a href="#s7" aria-label="캠페인 상태"></a><a href="#s8" aria-label="예산"></a>
+  <a href="#s9" aria-label="전제"></a>
+</nav>
+<div class="counter" id="counter">01 / 10</div>
+<div class="hint">↑ ↓ 슬라이드 이동</div>
+
+<script>
+(function(){
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  var counter = document.getElementById('counter');
+  var cur = 0;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function mark(i){
+    if (i === cur) return;
+    cur = i;
+    dots.forEach(function(d, k){ d.classList.toggle('act', k === i); });
+    counter.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+  }
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) mark(slides.indexOf(e.target)); });
+    }, { root: deck, threshold: 0.55 });
+    slides.forEach(function(s){ io.observe(s); });
+  }
+  if (dots[0]) dots[0].classList.add('act');
+  function go(i){
+    var n = Math.max(0, Math.min(slides.length - 1, i));
+    slides[n].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown'){ e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp'){ e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if (e.key === 'End'){ e.preventDefault(); go(slides.length - 1); }
+  });
+})();
+</script>
+
+</body></html>

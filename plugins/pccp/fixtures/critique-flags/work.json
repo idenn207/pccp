@@ -1,0 +1,91 @@
+{
+  "$comment": "flag 표본 — 표시 6종을 한 종씩 문다. 재발 표본에 섞으면 그쪽 산술이 흔들리므로 따로 둔다. _previous 가 없어 assertLedgerSane 은 안 문다. 기대: exit 0, flags 6건 — f1=rule-id-missing / f2=source-fault / f3=quote-abs-path / f4=enum-out-of-range / f5=round-not-integer / f5=duplicate-id (f6 이 f5 의 id 를 다시 쓴다)",
+  "kind": "기획서",
+  "title": "flag 표본",
+  "stage": "2-구성",
+  "round": 1,
+  "grounds": [],
+  "sections": [],
+  "open_issues": [],
+  "approvals": [],
+  "critiques": [
+    {
+      "id": "f1",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "규칙됨인데 rule_id 없음",
+      "quote": "정상 발화",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "규칙됨",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "f2",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "자기관측",
+      "type": "source 형식 위반",
+      "quote": "정상 발화",
+      "source": "../outside.md",
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "f3",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "quote 에 절대 경로",
+      "quote": "괄호 안에 넣어도 잡아야 한다 (C:/Users/me/notes.md) 를 봐라",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "f4",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "제3자",
+      "type": "열거값 밖",
+      "quote": "정상 발화",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "보류",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "f5",
+      "round": "1",
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "round 가 문자열",
+      "quote": "정상 발화",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "f5",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "id 가 중복",
+      "quote": "정상 발화",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": false
+    }
+  ]
+}

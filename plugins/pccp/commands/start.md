@@ -56,6 +56,7 @@ argument-hint: [과제 이름 또는 한 줄 설명]
   "sections": [
     { "id": "s1", "title": "제목", "why": "", "depends_on": [], "grounds_ref": [] }
   ],
+  "critiques": [],
   "open_issues": [],
   "approvals": []
 }
@@ -73,6 +74,9 @@ argument-hint: [과제 이름 또는 한 줄 설명]
   "artifact_hash": "<--check-approval --json 의 그 단계 expected>",
   "note": "사용자가 확인한 내용 요지" }
 ```
+
+`critiques` 는 `/pccp:next` 가 채운다. 이 명령은 키만 두고 손대지 않는다 — 정본이 하나여야 한다.
+지적 원장의 칸 구성은 `templates/critique-ledger.md` 에 있다.
 
 `grounds` 는 `/pccp:ground` 가 채운다. 이 명령은 키만 두고 손대지 않는다 — 정본이 하나여야 한다.
 `grounds_ref` 는 절이 딛고 선 근거의 `id` 목록이고, 대응이 없으면 빈 배열이다.

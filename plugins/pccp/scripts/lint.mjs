@@ -6,6 +6,7 @@
 //   node scripts/lint.mjs --selftest
 //   node scripts/lint.mjs --hash-plan <파일>
 //   node scripts/lint.mjs --work <작업폴더> --check-approval [--json]
+//   node scripts/lint.mjs --work <작업폴더> --critiques [--json]      (보고서 — 항상 exit 0)
 //
 // exit 0 = 막을 위반 없음 / exit 1 = block 위반 있음 / exit 2 = 실행 실패
 // --check-approval 은 exit 3 = 승인 없음/무효 를 더 쓴다 (1 은 lint 의 block 이라 안 쓴다)
@@ -14,6 +15,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const RULES_PATH = join(HERE, '..', 'rules', 'rules.json')
@@ -435,6 +437,189 @@ export function renderApprovals(res) {
   return lines.join('\n')
 }
 
+// ---------- 원장 무결성 ----------
+// **매 실행마다 확인한다** — assertRulesSane 의 형제다. 부르는 자리는 lint() 가 아니라
+// main() 이다: lint() 진입부에만 두면 `--check-approval` 이 lint() 에 닿기 전에 판정을
+// 끝내므로 그 경로 전체가 강제를 안 밟고, 결함 원장이 승인 판정을 통과하는 창이 열린다.
+//
+// 라운드 전환이 있었는데(_previous 가 있다) open_issues 가 비어 있지 않고 _previous 에
+// open_issues 키가 없으면 던진다 → 진입부가 exit 2 로 죽인다. 그 상태에서는
+// closure_reason 의 prevById 가 항상 비어(scripts/lint.mjs 의 closure_reason) 표기 변경
+// 판별 가지가 한 번도 안 돈다 — CLOSED-BY-RELABEL 이 **죽은 채로 통과를 보고한다.**
+//
+// **키 존재만 보면 빈 배열에 뚫린다.** `_previous.open_issues: []` 는 키가 있으므로
+// 통과하는데 prevById 는 여전히 비어, 승계를 아예 안 한 것과 결과가 같다. 키를 빠뜨리는
+// 실수보다 빈 배열을 쓰는 실수가 흔하다. 그래서 두 번째 가지를 둔다 — 빈 배열인데 지금
+// 라운드에 `닫힘` 항목이 있으면 던진다.
+//
+// 그 가지는 "이번 라운드에 만들어서 이번 라운드에 닫은 항목" 도 같이 문다. **의도한
+// 것이다** — open_issues 는 라운드를 넘긴 미해결 항목을 적는 자리다. 한 라운드 안에서
+// 나고 닫힌 것은 애초에 여기 들어오지 않는다. 오탐이 아니라 다른 위반이다.
+//
+// critiques 는 append-only 다(README 의 칸 표). _previous 로 옮기면 --critiques 가
+// `지적 0건` 을 찍고, 그것은 진짜 0건과 구분되지 않는다 — open_issues 와 같은 종류의
+// 조용한 소실이므로 같은 자리에서 막는다.
+//
+// 규칙 파이프라인 밖이라 rule_overrides 로 끌 수 없다.
+
+export function assertLedgerSane(work) {
+  const prev = work?._previous
+  if (!prev || typeof prev !== 'object') return          // 1라운드 원장 — 전환 자체가 없다
+  const has = k => Object.prototype.hasOwnProperty.call(prev, k)
+
+  if (has('critiques')) {
+    throw new Error(
+      '원장 무결성: _previous 에 critiques 가 있다. critiques 는 append-only 라 라운드 전환에서 ' +
+        '옮기지 않는다. 옮기면 --critiques 가 "지적 0건" 을 찍고 그것은 진짜 0건과 구분되지 ' +
+        '않는다. _previous.critiques 를 지우고 항목을 work.critiques 로 되돌린다',
+    )
+  }
+
+  const open = Array.isArray(work.open_issues) ? work.open_issues : []
+  if (open.length === 0) return                          // 승계할 미해결 항목이 없다
+  if (!has('open_issues')) {
+    throw new Error(
+      '원장 무결성: _previous 에 open_issues 가 없다. 라운드 전환이 open_issues 를 승계하지 ' +
+        '않았고, 그러면 CLOSED-BY-RELABEL 의 표기 변경 판별이 안 돈다. ' +
+        '/pccp:ground 를 다시 돌려 라운드를 넘긴다',
+    )
+  }
+
+  const carried = Array.isArray(prev.open_issues) ? prev.open_issues : []
+  if (carried.length > 0) return
+  const closed = open.filter(o => o?.status === '닫힘').map(o => v(o?.id) || '(id 없음)')
+  if (closed.length === 0) return
+  throw new Error(
+    `원장 무결성: _previous.open_issues 가 비었는데 닫힌 항목이 있다 (${closed.join(', ')}). ` +
+      '직전 라운드 기록이 없으면 CLOSED-BY-RELABEL 의 표기 변경 판별이 그 항목을 못 본다. ' +
+      '승계를 빠뜨렸으면 /pccp:ground 를 다시 돌리고, 이번 라운드에 만들어 이번 라운드에 닫은 ' +
+      '항목이면 open_issues 에서 뺀다 — 라운드를 안 넘긴 것은 미해결 항목이 아니다',
+  )
+}
+
+// ---------- 지적 원장 보고서 ----------
+// **보고서다. 종료 코드로 판정하지 않는다** — 항상 exit 0 이고 rules.json 에 규칙을
+// 더하지 않는다. 3대 차단 축은 셋뿐이고 "지적 재발" 은 그 셋이 아니다. 여기서 하는
+// 일은 표시(flag)뿐이다 — 막으면 지적을 적는 비용이 올라가고, 그러면 이 원장이 빈다.
+//
+// 세는 축은 **라운드**다. 같은 유형이 서로 다른 두 라운드에 걸리면 재발이고,
+// 같은 라운드에 두 번이면 재발이 아니다.
+
+const CRITIQUE_BY = new Set(['사용자', '자기관측'])
+const CRITIQUE_DISPOSITION = ['열림', '고침', '규칙됨', '반려']
+
+// quote 는 자유 텍스트라 **검증하지 않는다.** 다만 이 파일은 커밋되고 다른 기계에서
+// 읽히므로 절대 경로가 섞인 것은 표시한다 — 드라이브 문자 / 역슬래시 / 선두 슬래시.
+const BACKSLASH = String.fromCharCode(92)
+
+// 앞자리는 공백뿐 아니라 괄호·따옴표까지 센다. 공백만 보면 `(C:/Users/me/x.md)` 가
+// 그대로 빠져나간다. 다만 **아무 글자나 허용하지는 않는다** — `[^A-Za-z0-9]` 로 넓히면
+// `열림/open` 같은 한글 인접 슬래시가 전부 오탐이 된다.
+function quoteHasAbsPath(q) {
+  const s = v(q)
+  if (s.includes(BACKSLASH)) return true                        // 역슬래시 = Windows 경로 꼴
+  if (/(^|[\s(\[{"'<])[A-Za-z]:[/]/.test(s)) return true        // 드라이브 문자 + 슬래시
+  return /(^|[\s(\[{"'<])[/][A-Za-z0-9._-]/.test(s)             // 선두 슬래시 경로
+}
+
+// 라운드 키. `1` 과 `"1"` 이 서로 다른 원소로 들어가면 한 번 나온 지적이 재발로 보이고,
+// 그 수가 곧 block 승격 근거다(/pccp:learn). asRound 를 쓰지 않는 이유는 이 보고서가
+// **던지면 안 되기 때문**이다 — 대신 정규화하고 round-not-integer 로 표시한다.
+const roundKey = r => (typeof r === 'number' ? r : /^-?\d+$/.test(v(r)) ? Number(r) : v(r))
+
+export function checkCritiques(work) {
+  const raw = Array.isArray(work?.critiques) ? work.critiques : []
+  // 항목이 객체가 아니면 조용히 뺀다. 보고서는 깨진 입력에서도 결과를 내야 한다.
+  // **원본 인덱스를 같이 들고 다닌다** — 필터 뒤 인덱스로 `critiques[i]` 를 적으면
+  // 앞에 깨진 항목이 하나만 있어도 사람이 파일에서 다른 줄을 열게 된다.
+  const items = raw.map((c, i) => [c, i]).filter(([c]) => c && typeof c === 'object')
+
+  const byType = new Map()
+  const dispositions = Object.fromEntries(CRITIQUE_DISPOSITION.map(d => [d, 0]))
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+  const flags = []
+  const idCount = new Map()
+  let by_user = 0
+  let by_self = 0
+  let backfilled = 0
+
+  items.forEach(([c, i]) => {
+    const id = v(c.id) || `critiques[${i}]`
+    idCount.set(id, (idCount.get(id) || 0) + 1)
+    const by = v(c.by)
+    const disposition = v(c.disposition)
+    const type = v(c.type)
+
+    if (by === '사용자') by_user++
+    else if (by === '자기관측') by_self++
+    if (c.backfilled === true) backfilled++
+    if (has(dispositions, disposition)) dispositions[disposition]++
+
+    if (!byType.has(type)) byType.set(type, { type, rounds: new Set(), count: 0, by_user: 0 })
+    const t = byType.get(type)
+    t.count++
+    if (by === '사용자') t.by_user++
+    if (c.round !== undefined && c.round !== null) t.rounds.add(roundKey(c.round))
+
+    // 표시 6종. 한 항목이 같은 종류를 두 번 물지 않는다 — 종류별 id 대조가 흐려진다.
+    if (c.round !== undefined && c.round !== null && !Number.isInteger(c.round)) {
+      flags.push({ id, kind: 'round-not-integer',
+        detail: `round=${JSON.stringify(c.round)} — 정수여야 한다. 재발 판정이 이 값으로 센다` })
+    }
+    if (disposition === '규칙됨' && !c.rule_id) {
+      flags.push({ id, kind: 'rule-id-missing', detail: 'disposition 이 규칙됨 인데 rule_id 가 비었다' })
+    }
+    if (c.source) {
+      // **경로 검증기는 여기 하나뿐이다.** passageSourceFault 를 그대로 재사용한다 —
+      // 새 검증기를 쓰면 두 벌이 갈라진다.
+      const fault = passageSourceFault(v(c.source))
+      if (fault) flags.push({ id, kind: 'source-fault', detail: fault })
+    }
+    if (quoteHasAbsPath(c.quote)) {
+      flags.push({ id, kind: 'quote-abs-path',
+        detail: 'quote 에 절대 경로 꼴이 있다. 원장은 커밋되고 다른 기계에서 읽힌다' })
+    }
+    if (!CRITIQUE_BY.has(by) || !has(dispositions, disposition)) {
+      flags.push({ id, kind: 'enum-out-of-range',
+        detail: `by="${by}" disposition="${disposition}" — by 는 ${[...CRITIQUE_BY].join('/')}, ` +
+          `disposition 은 ${CRITIQUE_DISPOSITION.join('/')} 중 하나` })
+    }
+  })
+
+  // 중복 id 는 **항목마다가 아니라 id 마다 한 건** 표시한다. 항목마다 내면 같은 문구가
+  // 같은 id 로 두 줄 찍히고, 표시를 보고 원장을 고치려는 사람이 어느 항목인지 못 가른다.
+  for (const [id, n] of idCount) {
+    if (n > 1) flags.push({ id, kind: 'duplicate-id', detail: `같은 id 가 ${n}번 나온다` })
+  }
+
+  const types = [...byType.values()].map(t => {
+    const rounds = [...t.rounds].sort((a, b) => (a > b ? 1 : a < b ? -1 : 0))
+    return { type: t.type, rounds, count: t.count, recurring: rounds.length >= 2, by_user: t.by_user }
+  })
+
+  return { total: items.length, by_user, by_self, backfilled, types, dispositions, flags }
+}
+
+export function renderCritiques(res) {
+  // 사실 0건은 정상이다. 이 문구는 **못 읽었다** 와 갈리는 유일한 표지이므로 고정한다.
+  if (res.total === 0) return '지적 0건'
+  const lines = [`지적 ${res.total}건 — 사용자 ${res.by_user} · 자기관측 ${res.by_self} · 소급 ${res.backfilled}`]
+  // 전체 유형을 항상 같이 찍는다. 새 지적을 적는 사람 눈앞에 기존 유형이 보여야
+  // 같은 결함이 다른 이름으로 갈리지 않는다.
+  lines.push('  유형 (새 지적을 적기 전에 이 목록을 먼저 본다)')
+  for (const t of res.types) {
+    lines.push(`    ${t.recurring ? '[재발]' : '      '} ${t.type || '(유형 없음)'}` +
+      ` — 라운드 ${t.rounds.join(', ') || '(없음)'} · ${t.count}건 (사용자 ${t.by_user})`)
+  }
+  lines.push(`  처분: ${Object.entries(res.dispositions).map(([k, n]) => `${k} ${n}`).join(' · ')}`)
+  if (res.flags.length === 0) lines.push('  표시 0건')
+  else {
+    lines.push(`  표시 ${res.flags.length}건 (막지 않는다 — 사람이 원장을 고친다)`)
+    for (const f of res.flags) lines.push(`    - ${f.id} ${f.kind}: ${f.detail}`)
+  }
+  return lines.join('\n')
+}
+
 // ---------- 실행 ----------
 
 export function lint(work, rules, stage) {
@@ -830,6 +1015,173 @@ function selftest() {
     rFuture.rows.every(r => r.stage !== '4-전체'),
     '[AP16] 현재 단계보다 뒤 단계의 죽은 승인은 판정에 안 든다')
 
+  // ---------- 지적 원장 / 원장 무결성 ----------
+  // [CR1]·[CR1b]·[CR6]·[CR8] 은 표본 파일을 쓰지 않는다 — 표본 파일로 만들 수 없는 상태
+  // (키 자체의 부재, 항목이 객체가 아님)를 보기 때문이다. 나머지 넷은 표본을 쓴다.
+
+  // [CR1] 강제 — 라운드 전환이 있었고(_previous) open_issues 가 비어 있지 않은데
+  //       _previous.open_issues 가 없으면 던진다. Task 2 의 이관 지시를 되돌리면
+  //       실제 원장이 이 경로로 죽는다. 조용히 통과하지 않는다.
+  const unsane = {
+    stage: '0-근거', round: 2, grounds: [], sections: [], approvals: [],
+    open_issues: [{ id: 'q1', status: '열림', target_hash: 't-abc', predicate: 'p' }],
+    _previous: { grounds: [] },
+  }
+  const eUnsane = throws(() => assertLedgerSane(unsane))
+  A(eUnsane !== null && /_previous 에 open_issues 가 없다/.test(eUnsane.message),
+    '[CR1] 이관이 안 된 원장에서 assertLedgerSane 이 던진다')
+
+  // [CR1b] 결함 상태의 **증상** — 같은 입력을 closure_reason 에만 넣으면 위반이 0건이다.
+  //        G2 가 실재했다는 증거를 값으로 남긴다. [CR1] 이 강제라면 이것은 진단이다.
+  const symptom = {
+    ...unsane,
+    open_issues: [{ id: 'q1', status: '닫힘', target_hash: 't-abc', predicate: 'p',
+      closure: { kind: '해소', evidence: '라벨을 바꿔 적었다' } }],
+  }
+  A(CHECKS.closure_reason(rules.rules[2], symptom).length === 0,
+    '[CR1b] 승계가 없으면 표기 변경이 0건으로 보인다 — 규칙이 죽은 채로 통과를 보고한다')
+
+  // [CR2] 승계가 있으면 표기 변경을 잡고, 강제는 안 죽인다
+  const FIX = (n) => JSON.parse(readFileSync(join(HERE, '..', 'fixtures', n, 'work.json'), 'utf8'))
+  const relabel = FIX('relabel-across-round')
+  A(throws(() => assertLedgerSane(relabel)) === null, '[CR2] 승계된 원장은 강제를 통과한다')
+  A(CHECKS.closure_reason(rules.rules[2], relabel).some(x => x.found === '표기 변경'),
+    '[CR2] 승계가 있으면 표기 변경을 잡는다')
+
+  // [CR3] 같은 type × 서로 다른 두 라운드 = 재발. 라운드 1과 3이라 **떨어져** 있다 —
+  //       critiques 를 _previous 로 이관했다면 못 보는 경우다 (D1 이 append-only 인 이유).
+  const cr = checkCritiques(FIX('critique-recurrence'))
+  const recurring = cr.types.filter(t => t.recurring)
+  A(recurring.length === 1 && recurring[0].type === '제목이 추상적' &&
+    JSON.stringify(recurring[0].rounds) === '[1,3]',
+    '[CR3] 같은 유형이 라운드 1과 3에 걸리면 재발이다')
+  A(cr.total === 4 && cr.types.length === 3, '[CR3] 항목 4건 · 고유 유형 3개')
+
+  // [CR4] 같은 type 이 같은 라운드에 두 번이면 재발이 아니다 — 세는 축은 라운드다
+  const sameRound = checkCritiques({ critiques: [
+    { id: 'a', round: 1, by: '사용자', type: 'X', disposition: '열림' },
+    { id: 'b', round: 1, by: '사용자', type: 'X', disposition: '열림' },
+  ] })
+  A(sameRound.types.length === 1 && sameRound.types[0].count === 2 &&
+    sameRound.types[0].recurring === false,
+    '[CR4] 같은 라운드에 두 번은 재발이 아니다')
+
+  // [CR5] 자기관측은 by_user 에서 빠지고 by_self 로 센다. 같이 세면 지표 분모가 부푼다.
+  A(cr.by_user === 3 && cr.by_self === 1 && cr.backfilled === 1,
+    '[CR5] 자기관측과 소급은 따로 센다')
+
+  // [CR6] 깨진 입력에서도 결과를 낸다 — 보고서는 판정이 아니다
+  A(throws(() => checkCritiques({})) === null && checkCritiques({}).total === 0,
+    '[CR6] critiques 키가 없어도 결과를 낸다')
+  A(checkCritiques({ critiques: [] }).total === 0, '[CR6] 빈 배열은 0건이다')
+  A(checkCritiques({ critiques: ['x', null, 3,
+    { id: 'ok', round: 1, by: '사용자', type: 'T', disposition: '열림' }] }).total === 1,
+    '[CR6] 객체가 아닌 항목은 조용히 빠진다')
+  A(renderCritiques(checkCritiques({})) === '지적 0건',
+    '[CR6] 사실 0건은 "지적 0건" 으로 찍는다 — 못 읽음과 갈리는 유일한 표지다')
+
+  // [CR1c] 강제 — **빈 승계**. 키만 보면 `_previous.open_issues: []` 가 통과하는데
+  //        prevById 는 여전히 비어 승계를 안 한 것과 결과가 같다. 표본은 relabel 과
+  //        내용이 같고 그 한 칸만 다르다 — 그래서 이 케이스만으로 가지가 갈린다.
+  const emptyCarry = FIX('ledger-empty-carry')
+  const eEmpty = throws(() => assertLedgerSane(emptyCarry))
+  A(eEmpty !== null && /_previous\.open_issues 가 비었는데 닫힌 항목이 있다/.test(eEmpty.message),
+    '[CR1c] 빈 배열 승계 + 닫힌 항목이면 던진다')
+  A(CHECKS.closure_reason(rules.rules[2], emptyCarry).length === 0,
+    '[CR1c] 그 원장을 closure_reason 에만 넣으면 0건이다 — 강제가 없으면 그대로 통과한다')
+
+  // [CR1d] 강제 — critiques 는 append-only 라 _previous 로 옮기면 던진다. 옮겨진 원장은
+  //        --critiques 가 "지적 0건" 을 찍고, 그것은 진짜 0건과 구분되지 않는다.
+  const movedCritiques = throws(() => assertLedgerSane({
+    open_issues: [], critiques: [], _previous: { critiques: [{ id: 'c1' }] },
+  }))
+  A(movedCritiques !== null && /_previous 에 critiques 가 있다/.test(movedCritiques.message),
+    '[CR1d] critiques 를 _previous 로 옮기면 던진다')
+
+  // [CR7] 표시 6종이 전부 뜬다. 표본이 종류당 한 항목을 들고 있으므로 어느 종류가
+  //       빠졌는지 id 로 바로 갈린다. duplicate-id 만 id 하나에 두 항목이 걸리므로
+  //       id 가 아니라 `id:kind` 쌍으로 대조한다.
+  const fl = checkCritiques(FIX('critique-flags'))
+  const pairs = fl.flags.map(f => `${f.id}:${f.kind}`).sort().join(' ')
+  A(fl.flags.length === 6 && pairs ===
+    ['f1:rule-id-missing', 'f2:source-fault', 'f3:quote-abs-path', 'f4:enum-out-of-range',
+      'f5:duplicate-id', 'f5:round-not-integer'].sort().join(' '),
+    `[CR7] 표시 6종이 뜬다 — ${pairs}`)
+  // 중복 id 는 **id 마다 한 건**이다. 항목마다 내면 같은 문구가 두 줄 찍혀 못 가른다.
+  A(fl.flags.filter(f => f.kind === 'duplicate-id').length === 1,
+    '[CR7] 중복 id 표시는 항목 수가 아니라 id 수만큼 뜬다')
+  // 괄호에 싸인 절대 경로도 문다. 공백만 앵커로 쓰면 이것이 그대로 빠져나간다.
+  A(fl.flags.some(f => f.id === 'f3' && f.kind === 'quote-abs-path'),
+    '[CR7] `(C:/...)` 처럼 괄호에 싸인 절대 경로도 문다')
+
+  // [CR7b] round 는 정규화해서 센다 — `1` 과 `"1"` 이 갈리면 한 번 나온 지적이 재발로
+  //        보이고, 그 수가 곧 block 승격 근거다. 정규화하되 표시는 남긴다.
+  const mixedRound = checkCritiques({ critiques: [
+    { id: 'a', round: 1, by: '사용자', type: 'X', disposition: '열림' },
+    { id: 'b', round: '1', by: '사용자', type: 'X', disposition: '열림' },
+  ] })
+  A(mixedRound.types[0].recurring === false &&
+    JSON.stringify(mixedRound.types[0].rounds) === '[1]',
+    '[CR7b] round 1 과 "1" 은 같은 라운드다 — 재발이 아니다')
+  A(mixedRound.flags.length === 1 && mixedRound.flags[0].kind === 'round-not-integer',
+    '[CR7b] 정규화는 조용히 하지 않는다 — round-not-integer 로 표시한다')
+
+  // [CR7c] flag 의 id 대체값은 **원본 인덱스**다. 필터 뒤 인덱스를 쓰면 앞에 깨진 항목이
+  //        하나만 있어도 사람이 파일에서 다른 줄을 연다.
+  const shifted = checkCritiques({ critiques: [null, null,
+    { round: 1, by: '사용자', type: 'T', disposition: '보류' }] })
+  A(shifted.flags.length === 1 && shifted.flags[0].id === 'critiques[2]',
+    '[CR7c] id 가 없는 항목의 대체값은 원본 인덱스다')
+
+  // [CR8] **비발화 경계** — 셋 다 던지지 않는다. 오탐이 나면 사람이 이 강제를 끈다.
+  A(throws(() => assertLedgerSane({ open_issues: [{ id: 'q1' }] })) === null,
+    '[CR8] _previous 가 없는 1라운드 원장은 안 문다')
+  A(throws(() => assertLedgerSane({ open_issues: [], _previous: { grounds: [] } })) === null,
+    '[CR8] open_issues 가 비면 안 문다')
+  A(throws(() => assertLedgerSane({
+    open_issues: [{ id: 'q1', status: '열림' }], _previous: { open_issues: [] },
+  })) === null,
+    '[CR8] 빈 승계라도 닫힌 항목이 없으면 안 문다 — 판정 못 할 항목이 없다')
+  A(throws(() => assertLedgerSane({
+    open_issues: [{ id: 'q2', status: '닫힘' }],
+    _previous: { open_issues: [{ id: 'q1', status: '열림' }] },
+  })) === null,
+    '[CR8] 승계가 비어 있지 않으면 id 가 안 맞아도 안 문다 — 복사는 돌았다')
+
+  // [CR9] **배치.** 검사 대상이 main() 의 분기 순서이지 함수의 반환값이 아니므로,
+  //       이 케이스만 CLI 를 자식 프로세스로 띄워 종료 코드를 본다.
+  //       --check-approval 이 3 이면 강제가 lint() 안에 있다는 뜻이다.
+  const SELF = fileURLToPath(import.meta.url)
+  const UNSANE_DIR = join(HERE, '..', 'fixtures', 'ledger-unsane')
+  // timeout 을 준다 — 자식이 걸리면 selftest 가 무한 대기하고, 그러면 CI 에서 이 파일이
+  // "느린 검사" 가 아니라 "안 끝나는 검사" 가 된다. 걸리면 status 가 null 이라 assert 가 문다.
+  const runCli = (extra) =>
+    spawnSync(process.execPath, [SELF, '--work', UNSANE_DIR, ...extra],
+      { encoding: 'utf8', timeout: 30000 }).status
+  A(runCli(['--check-approval']) === 2,
+    '[CR9] 결함 원장의 --check-approval 은 2 다 (3 이면 강제가 lint() 안에 있다)')
+  A(runCli(['--critiques']) === 0,
+    '[CR9] 결함 원장의 --critiques 는 0 이다 (강제보다 앞이다)')
+
+  // [CR9b] 빈 승계도 CLI 에서 죽는다. 이 표본은 relabel 과 내용이 같으므로, 강제가 없으면
+  //        exit 0 이 나온다 — 0 과 2 의 차이가 곧 이 가지의 유무다.
+  const EMPTY_DIR = join(HERE, '..', 'fixtures', 'ledger-empty-carry')
+  A(spawnSync(process.execPath, [SELF, '--work', EMPTY_DIR, '--stage', '발행'],
+    { encoding: 'utf8', timeout: 30000 }).status === 2,
+    '[CR9b] 빈 승계 원장의 lint 는 2 다 (0 이면 표기 변경이 그대로 통과한다)')
+
+  // ---------- 지적 원장 표본 파일 ----------
+  // AP17 과 같은 이유다 — 표본은 저장소에 있는데 아무도 안 돌리면 없는 것과 같다.
+  for (const [dir, want] of [
+    ['critique-recurrence', 4], ['critique-flags', 6],
+    ['relabel-across-round', 0], ['ledger-unsane', 0], ['ledger-empty-carry', 0],
+  ]) {
+    const p = join(HERE, '..', 'fixtures', dir, 'work.json')
+    A(existsSync(p), `[CRFIX:${dir}] 표본이 있다 — ${p}`)
+    A(checkCritiques(JSON.parse(readFileSync(p, 'utf8'))).total === want,
+      `[CRFIX:${dir}] 표본의 지적 수가 ${want} 다`)
+  }
+
   // ---------- 표본 파일 ----------
   // 표본은 저장소에 있는데 아무도 안 돌리면 없는 것과 같다. 여기서 돌려야 표본이 산다.
   for (const [dir, want] of [['approval-bound', 'ok'], ['approval-stale', 'stale'], ['approval-unbound', 'unbound']]) {
@@ -869,13 +1221,46 @@ function main() {
     console.error('        node scripts/lint.mjs --selftest')
     console.error('        node scripts/lint.mjs --hash-plan <파일>')
     console.error('        node scripts/lint.mjs --work <작업폴더> --check-approval [--json]')
+    console.error('        node scripts/lint.mjs --work <작업폴더> --critiques [--json]')
     process.exit(2)
   }
 
+  const workPath = join(resolve(workDir), 'work.json')
+
+  // **보고서는 강제보다 앞이다.** 뒤에 두면 결함 원장에서 --critiques 가 exit 2 로 죽는데,
+  // 원장이 망가졌을 때야말로 지적 이력을 읽어야 하는 순간이다. 그리고 **공용 parse 를 쓰지
+  // 않는다** — 공용 parse 는 바깥 catch 로 흘러 exit 2 가 되고, 그러면 work.json 이 깨진
+  // 순간 '항상 0' 계약이 깨진다. 어떤 예외든 stderr 로 찍고 exit 0 하되, **그 사실을
+  // stdout 에 문구로 못박는다** — 조용한 0 은 '지적 0건' 과 구분되지 않고, 그 구분이
+  // 안 되면 보고서가 거짓말한다.
+  //
+  // **catch 는 두 개다.** 하나로 묶으면 checkCritiques 나 renderCritiques 의 버그까지
+  // "원장을 읽지 못했다" 로 찍혀, 원인이 원장이 아닌데 원장 탓으로 보고한다.
+  if (argv.includes('--critiques')) {
+    let work
+    try {
+      work = JSON.parse(readFileSync(workPath, 'utf8'))
+    } catch (e) {
+      console.error(`실행 실패: ${e.message}`)
+      console.log(`원장을 읽지 못했다: ${e.message}`)
+      process.exit(0)
+    }
+    try {
+      const res = checkCritiques(work)
+      console.log(argv.includes('--json') ? JSON.stringify(res, null, 2) : renderCritiques(res))
+    } catch (e) {
+      console.error(`실행 실패: ${e.message}`)
+      console.log(`원장은 읽었으나 보고서를 못 만들었다 (검사기 결함): ${e.message}`)
+    }
+    process.exit(0)
+  }
+
   try {
-    const workPath = join(resolve(workDir), 'work.json')
     if (!existsSync(workPath)) { console.error(`work.json 없음: ${workPath}`); process.exit(2) }
     const work = JSON.parse(readFileSync(workPath, 'utf8'))
+    // 원장 무결성은 승인 판정보다 **앞**이다. lint() 안에 두면 --check-approval 이
+    // lint() 에 닿기 전에 끝나 그 경로가 강제를 안 밟는다.
+    assertLedgerSane(work)
     // 승인 판정은 규칙 파이프라인 **밖**이다 — rule_overrides 로 끌 수 없고, 종료 코드가 곧 판정이다.
     // exit 3 을 쓴다. 1 은 lint 의 block 이라, 호출자가 "규칙에 막혔다" 와 "승인이 무효다" 를
     // 종료 코드만으로 갈라야 한다.

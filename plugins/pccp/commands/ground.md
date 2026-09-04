@@ -25,6 +25,7 @@ array and moves on. The only thing forbidden is a label climbing the ladder with
 | `.pccp/<name>/work.json` → `grounds[]` | this command | the canonical record |
 | `.pccp/<name>/ground.md` | this command, same run | derived view for humans |
 | `work.json._previous.grounds` | this command, on re-run | before the new `grounds` is written |
+| `work.json._previous.open_issues` | this command, on re-run | deep copy, before the new round |
 
 `work.json` is canonical. `ground.md` is derived. When they disagree, `work.json` wins — editing the
 derived file by hand changes nothing that the checker reads. That is why there is exactly one canonical
@@ -105,9 +106,42 @@ contract. If you skip it, nothing fails — and that is exactly the failure mode
 
 ### 5. Carry the previous round over, then write
 
-If `work.json` already has a `grounds` array from an earlier run, **move it to `_previous.grounds`
-before writing the new one.** Without that move the promotion check always sees a first round and
-never blocks anything — the one thing this stage exists to block.
+If `work.json` already has a `grounds` array from an earlier run, **move it to
+`_previous.grounds` before writing the new one** — and copy `open_issues` to
+`_previous.open_issues` in the same write.
+
+Both halves matter and for different reasons. Without the `grounds` move the
+promotion check always sees a first round and never blocks anything. Without the
+`open_issues` copy, `closure_reason` reads an empty `prevById` on every real run,
+so its relabel branch has never executed outside the selftest — and that branch IS
+`CLOSED-BY-RELABEL`, one of the three blocking axes.
+
+`critiques` is **neither moved nor copied.** It is append-only and carries its whole
+history in one array; moving it into `_previous` makes `--critiques` report `지적 0건`,
+which no reader can tell apart from a ledger that genuinely has none. `assertLedgerSane`
+exits 2 if `_previous.critiques` exists.
+
+`open_issues` is **copied, not moved**: the live array stays where it is, because
+`stageProjection` reads it for the `발행` stage hash and moving it would silently
+change that hash. Copy DEEPLY — `JSON.parse(JSON.stringify(work.open_issues || []))`.
+A shallow copy aliases the nested `closure` objects, so a later edit to a closure
+would rewrite the record of what the previous round said. `_previous` itself is NOT
+read by `stageProjection`, so adding this key changes no approval hash.
+
+**This is enforced.** `lint.mjs` calls `assertLedgerSane(work)` on every path that reads
+a ledger — `--selftest` and `--hash-plan` read none, and `--critiques` deliberately runs
+before it. Two ways to get this wrong, both exit 2:
+
+- `_previous.open_issues` missing entirely.
+- `_previous.open_issues` present but `[]` while this round has a `닫힘` entry. The key
+  being there is not proof the copy ran; an empty array leaves `prevById` just as empty.
+
+The second one also fires on an issue created and closed inside a single round. That is
+deliberate, not a false positive: `open_issues` records what crossed a round boundary
+unresolved. Something that never crossed one does not belong in the array.
+
+What it does **not** check: whether the carried array actually matches what the previous
+round held. `work.json` alone cannot decide that — `git log -p` is the audit for it.
 
 In that same write, **raise `work.round` by one and set `work.stage` back to `0-근거`.** Both halves
 are load-bearing and neither works alone:
@@ -129,8 +163,9 @@ If `work.json` has no `grounds` yet, this is the first round: leave `round` at `
 `stage`.
 
 Then write `.pccp/<name>/ground.md`: one row per entry in `grounds[]`, plus a single column showing
-the label change against `_previous.grounds`. One round back only. Deeper history belongs to the
-ledger milestone, not here.
+the label change against `_previous.grounds`. **One round back only, and only for grounds** — that
+is all the promotion check needs, because it climbs the ladder one rung at a time. Deeper history is
+`git log -p .pccp/<name>/work.json`: `.pccp/` is tracked, so every round is already a commit.
 
 ### 6. Run the checker and stop
 

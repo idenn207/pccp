@@ -62,6 +62,43 @@
 - [`skills/lint-rules`](skills/lint-rules/SKILL.md) — 규칙집 형식과 운영
 - [`rules/rules.json`](rules/rules.json) — 규칙집. **전부 실제 사건에서 태어났다**
 - [`scripts/lint.mjs`](scripts/lint.mjs) — 규칙 실행기. 결정적 검사만
+- [`templates/critique-ledger.md`](templates/critique-ledger.md) — 지적 원장의 문서 형식.
+  **검사가 아니다** — 보고서 하나(`--critiques`)와 표시 6종뿐이다
+
+### 작업 원장(`work.json`)의 칸
+
+| 칸 | 채우는 명령 | 성격 |
+|---|---|---|
+| `grounds[]` | `/pccp:ground` | 근거. 라운드마다 갈아 끼운다 |
+| `sections[]` | `/pccp:next` | 산출물 본체 |
+| `open_issues[]` | 사람 | 미해결 항목. `발행` 단계 승인이 덮는다 |
+| `approvals[]` | `/pccp:next` | 승인. 그 시점 판본 해시에 묶인다 |
+| `critiques[]` | `/pccp:next` | **지적. append-only — `_previous` 로 옮기지 않는다** |
+| `_previous.grounds` | `/pccp:ground` | 승격 검사용 직전 라운드 |
+| `_previous.open_issues` | `/pccp:ground` | 표기 변경 판별용 직전 라운드 (깊은 복사) |
+
+**깊은 이력은 git 이 갖는다.** `.pccp/` 는 tracked 라서 `git log -p .pccp/<이름>/work.json` 이
+라운드별 전문이다. `_previous` 는 검사용 한 라운드 뒤만 남긴다 — 새 상태를 만들지 않았다.
+**이 전제가 깨지면**(`.pccp/` 를 gitignore 로 돌리면) 깊은 이력이 사라진다.
+
+`lint.mjs` 의 `assertLedgerSane` 이 `--work` 를 받는 모든 경로에서 이 승계를 확인한다
+(`--selftest` · `--hash-plan` 은 원장을 안 읽으므로 해당 없고, `--critiques` 보고서는
+일부러 그보다 앞이다 — 원장이 망가졌을 때야말로 지적 이력을 읽어야 하기 때문이다).
+
+**무엇을 확인하는지 정확히 적는다.** 세 가지이고, 셋 다 exit 2 다:
+
+| 확인 | 왜 |
+|---|---|
+| `_previous.open_issues` 키가 있다 | 없으면 `closure_reason` 의 `prevById` 가 비어 표기 변경 판별이 안 돈다 |
+| 그 배열이 비어 있으면 이번 라운드에 `닫힘` 항목이 없다 | 키만 보면 `[]` 가 통과하는데 결과는 승계를 안 한 것과 같다 |
+| `_previous.critiques` 가 없다 | 옮기면 `--critiques` 가 `지적 0건` 을 찍고 진짜 0건과 구분되지 않는다 |
+
+가운데 줄은 "이번 라운드에 만들어 이번 라운드에 닫은 항목" 도 같이 문다. **의도한 것이다** —
+`open_issues` 는 라운드를 넘긴 미해결 항목을 적는 자리다. 한 라운드 안에서 나고 닫힌 것은
+애초에 여기 들어오지 않는다.
+
+확인하지 **않는** 것: 승계된 배열의 내용이 직전 라운드와 실제로 같은지는 못 본다.
+`work.json` 만으로는 판정할 수 없다 — 그 대조는 `git log -p` 가 한다.
 
 ---
 

@@ -13,8 +13,13 @@ Derived from `.pccp/<name>/work.json` → `grounds[]` by `/pccp:ground`, in the 
 | g2 | | | | | | unchanged |
 | g3 | | | | | | new this round |
 
-- `change vs previous round` compares against `_previous.grounds` only. One round back. Deeper history
-  is the ledger milestone's job, not this file's.
+- `change vs previous round` compares against `_previous.grounds` only, and **one round back is all
+  it needs** — the promotion check climbs the ladder one rung at a time, so the round before is the
+  only comparison that can decide anything. This scope is about grounds, not about the ledger as a
+  whole: `critiques[]` is append-only and carries its full history in one array.
+- Deeper per-round history is `git log -p .pccp/<name>/work.json`. `.pccp/` is tracked, so every
+  round is already a commit — no second copy of the state was created for it. `_previous` stays
+  because a check cannot shell out to git; git stays because an audit does not need a schema.
 - A label that moved **up** with the same `evidence_ref` is blocked by `GROUND-LABEL-PROMOTION`. It
   cannot reach this table as an accepted row.
 - A label that moved **down** is fine and needs no justification here.

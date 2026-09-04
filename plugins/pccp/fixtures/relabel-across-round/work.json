@@ -1,0 +1,25 @@
+{
+  "$comment": "표기 변경 표본 — _previous.open_issues 가 실려 있고, 대상(target_hash)과 판정(predicate)이 그대로인데 상태만 열림에서 닫힘으로 바뀌었다. CLOSED-BY-RELABEL 의 표기 변경 판별 가지가 실운영 경로에서 도는지를 이 표본이 확인한다. --stage 발행 = exit 1 이어야 하고, 그 1 은 CLOSED-BY-RELABEL 이 낸 것이어야 한다",
+  "kind": "기획서",
+  "title": "표기 변경 표본",
+  "stage": "발행",
+  "round": 2,
+  "grounds": [],
+  "sections": [],
+  "approvals": [],
+  "critiques": [],
+  "open_issues": [
+    {
+      "id": "q1",
+      "status": "닫힘",
+      "target_hash": "t-abc",
+      "predicate": "상한이 A인가 B인가",
+      "closure": { "kind": "해소", "evidence": "라벨을 바꿔 적었다" }
+    }
+  ],
+  "_previous": {
+    "open_issues": [
+      { "id": "q1", "status": "열림", "target_hash": "t-abc", "predicate": "상한이 A인가 B인가" }
+    ]
+  }
+}

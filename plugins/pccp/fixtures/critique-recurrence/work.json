@@ -1,0 +1,65 @@
+{
+  "$comment": "재발 표본 — 같은 type 이 라운드 1과 3에 걸쳐 있다. 연속이 아니라 떨어져 있는 것이 핵심이다: critiques[] 를 _previous 로 이관하면 이 경우를 못 본다(D1 이 append-only 인 이유). 자기관측 1건과 규칙됨인데 rule_id 가 빈 1건을 같이 넣어 by_self·backfilled·flag (a) 를 한 표본에서 확인한다. 기대: total=4, 고유 type=3, by_user=3, by_self=1, backfilled=1, recurring 1건",
+  "kind": "기획서",
+  "title": "재발 표본",
+  "stage": "2-구성",
+  "round": 3,
+  "grounds": [],
+  "sections": [],
+  "open_issues": [],
+  "approvals": [],
+  "critiques": [
+    {
+      "id": "c1",
+      "round": 1,
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "제목이 추상적",
+      "quote": "제목만 보고 뭘 말하는지 모르겠다",
+      "source": null,
+      "at": "2026-09-01",
+      "disposition": "고침",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "c2",
+      "round": 1,
+      "stage": "2-구성",
+      "by": "사용자",
+      "type": "근거가 안 붙었다",
+      "quote": "왜 이 순서인지가 없다",
+      "source": null,
+      "at": "2026-09-01",
+      "disposition": "규칙됨",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "c3",
+      "round": 3,
+      "stage": "1-제목",
+      "by": "사용자",
+      "type": "제목이 추상적",
+      "quote": "또 같은 문제다",
+      "source": null,
+      "at": "2026-09-03",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": false
+    },
+    {
+      "id": "c4",
+      "round": 2,
+      "stage": "3-한장",
+      "by": "자기관측",
+      "type": "질의를 안 돌렸다",
+      "quote": "질의문은 재현 명세이지 이번 실행의 측정이 아니다",
+      "source": "plugins/pccp/templates/measurement-contract.md",
+      "at": "2026-09-02",
+      "disposition": "열림",
+      "rule_id": null,
+      "backfilled": true
+    }
+  ]
+}
